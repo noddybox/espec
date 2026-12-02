@@ -153,6 +153,23 @@ static const char	*joyfile_magic = "!JOY48";
 static JoystickButton	last_joystick;
 
 
+/* Mouse
+*/
+static struct
+{
+    int		move_x;
+    int		move_y;
+    Z80Byte	buttons;
+} amx_mouse;
+
+static struct
+{
+    Z80Byte	x;
+    Z80Byte	y;
+    Z80Byte	buttons;
+} kempston_mouse;
+
+
 /* ZX Printer
 */
 static struct
@@ -890,11 +907,69 @@ static void HandleJoystick(JoystickButton button, int pressed)
 
 static void HandleMouseButton(MouseButton button, int pressed)
 {
+    if (IConfig(CONF_AMX_MOUSE))
+    {
+	int bit = 0;
+
+	switch(button)
+	{
+	    case MOUSE_Left:
+		bit = 7;
+		break;
+	    case MOUSE_Middle:
+	    	bit = 6;
+		break;
+	    case MOUSE_Right:
+	    	bit = 5;
+		break;
+	}
+
+	if (pressed)
+	{
+	    CLRBIT(amx_mouse.buttons, bit);
+	}
+	else
+	{
+	    SETBIT(amx_mouse.buttons, bit);
+	}
+    }
+
+    if (IConfig(CONF_KEMPSTON_MOUSE))
+    {
+	int bit = 0;
+
+	switch(button)
+	{
+	    case MOUSE_Left:
+		bit = 1;
+		break;
+	    case MOUSE_Middle:
+	    	bit = 2;
+		break;
+	    case MOUSE_Right:
+	    	bit = 0;
+		break;
+	}
+
+	if (pressed)
+	{
+	    CLRBIT(kempston_mouse.buttons, bit);
+	}
+	else
+	{
+	    SETBIT(kempston_mouse.buttons, bit);
+	}
+    }
 }
 
 
 static void HandleMouseMove(int x, int y, int dx, int dy)
 {
+    if (IConfig(CONF_KEMPSTON_MOUSE))
+    {
+	kempston_mouse.x += (Z80Byte)dx;
+	kempston_mouse.y -= (Z80Byte)dy;
+    }
 }
 
 
@@ -934,6 +1009,9 @@ void SPECInit(Z80 *z80)
 
     printer.bitmap = Malloc(PRINTER_PITCH);
     memset(printer.bitmap, 0, PRINTER_PITCH);
+
+    amx_mouse.buttons = 0xe0;
+    kempston_mouse.buttons = 0xff;
 
     SPECReset(z80);
 }
@@ -993,6 +1071,56 @@ Z80Byte SPECReadPort(Z80 *z80, Z80Word port)
     if (lo == 0x7f && IConfig(CONF_FULLER_JOYSTICK))
     {
 	value = fuller;
+    }
+
+    /* Kempston Mouse
+    */
+    if (lo == 0xdf && IConfig(CONF_KEMPSTON_MOUSE))
+    {
+	switch(hi)
+	{
+	    case 0xfa:
+		value = kempston_mouse.buttons;
+	    	break;
+
+	    case 0xfb:
+		value = kempston_mouse.x;
+	    	break;
+
+	    case 0xff:
+		value = kempston_mouse.y;
+	    	break;
+
+	    default:
+	    	break;
+	}
+    }
+
+    /* AMX Mouse
+    */
+    if (IConfig(CONF_AMX_MOUSE))
+    {
+	switch(lo)
+	{
+	    case 0x1f:
+	    	break;
+
+	    case 0x3f:
+	    	break;
+
+	    case 0x5f:
+	    	break;
+
+	    case 0x7f:
+	    	break;
+
+	    case 0xdf:
+		value = amx_mouse.buttons;
+	    	break;
+
+	    default:
+	    	break;
+	}
     }
 
     /* ZX Printer

@@ -35,6 +35,15 @@ static MouseMoveCallback	move_callback;
 */
 static MouseButton MapIndex(Uint8 button)
 {
+    switch(button)
+    {
+    	case SDL_BUTTON_MIDDLE:
+	    return MOUSE_Middle;
+	case SDL_BUTTON_RIGHT:
+	    return MOUSE_Right;
+	default:
+	    return MOUSE_Left;
+    }
 }
 
 /* ---------------------------------------- EXPORTED FUNCTIONS

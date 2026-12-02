@@ -281,6 +281,7 @@ SDL_Event *GFXGetKey(void)
     while(SDL_PollEvent(&e))
     {
 	CheckJoystick(&e);
+	CheckMouse(&e);
 
     	if (e.type==SDL_KEYUP || e.type==SDL_KEYDOWN)
 	    return &e;
@@ -297,6 +298,7 @@ SDL_Event *GFXGetTextKey(void)
     while(SDL_PollEvent(&e))
     {
 	CheckJoystick(&e);
+	CheckMouse(&e);
 
 	if (e.type == SDL_TEXTINPUT)
 	    return &e;
@@ -314,6 +316,7 @@ SDL_Event *GFXWaitKey(int *is_text)
     {
     	SDL_WaitEvent(&e);
 	CheckJoystick(&e);
+	CheckMouse(&e);
     } while (e.type != SDL_KEYDOWN && e.type != SDL_TEXTINPUT);
 
     if (is_text)

@@ -119,17 +119,13 @@ const char *Dirname(const char *path)
     static char dir[MAX_PATH_BUFF];
     char *p;
 
-    strcpy(dir,path);
+    strcpy(dir, path);
 
-    p=dir+strlen(dir);
+    p = strrchr(dir, DIRSEP);
 
-    while(p>dir && *p!=DIRSEP)
-    	p--;
-
-    if (p>dir)
+    if (p)
     {
-    	p++;
-	*p=0;
+    	*++p = 0;
     }
     else
     {

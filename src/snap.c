@@ -23,6 +23,8 @@
     Utilities for handling snapshots
 
 */
+#include <string.h>
+
 #include "snap.h"
 #include "util.h"
 
@@ -192,4 +194,66 @@ int TAPSave(FILE *fp, Z80Byte id, Z80Word *addr, Z80Word *len, SNAP_Peek peek)
     fflush(fp);
 
     return TRUE;
+}
+
+
+TAPContent *TAPListContents(FILE *fp, int *no)
+{
+    TAPContent *result = NULL;
+    Z80Word len;
+    long pos;
+
+    *no = 0;
+    pos = ftell(fp);
+    rewind(fp);
+
+    while((len = GetLSBWord(fp)) != 0)
+    {
+    	if (fgetc(fp) == 0 && len == 19)
+	{
+	    TAPContent *current;
+	    unsigned char header[17];
+	    int param;
+
+	    fread(header, 1, 17, fp);
+	    fgetc(fp);
+
+	    result = Realloc(result, ++(*no) * sizeof *result);
+	    current = result + (*no) - 1;
+
+	    memcpy(current->filename, header + 1, 10);
+	    current->filename[10] = 0;
+
+	    param = header[13] | (int)header[14] << 8;
+	    current->length = header[11] | (int)header[12] << 8;
+
+	    switch(header[0])
+	    {
+	    	case 0:
+		    current->type = TAP_PROGRAM_TYPE;
+		    current->start_line = param >= 0x8000 ? -1 : param;
+		    break;
+	    	case 1:
+		    current->type = TAP_NUMBER_ARRAY_TYPE;
+		    break;
+	    	case 2:
+		    current->type = TAP_CHAR_ARRAY_TYPE;
+		    break;
+	    	case 3:
+		    current->type = TAP_CODE_TYPE;
+		    current->load_address = param;
+		    break;
+		default:
+		    current->type = TAP_INVALID_TYPE;
+		    break;
+	    }
+	}
+	else
+	{
+	    fseek(fp, len - 1, SEEK_CUR);
+	}
+    }
+
+    fseek(fp, pos, SEEK_SET);
+    return result;
 }

@@ -32,24 +32,54 @@
 
 #include "z80.h"
 
-/* ---------------------------------------- INTERFACES
+/* ---------------------------------------- TYPES
 */
 
 typedef Z80Byte	(*SNAP_Peek)(Z80Word address);
 typedef void	(*SNAP_Poke)(Z80Word address, Z80Byte val);
 
+typedef enum
+{
+    TAP_PROGRAM_TYPE,
+    TAP_NUMBER_ARRAY_TYPE,
+    TAP_CHAR_ARRAY_TYPE,
+    TAP_CODE_TYPE,
+    TAP_INVALID_TYPE
+} TAPContentType;
+
+typedef struct
+{
+    TAPContentType	type;
+    char		filename[11];	/* Space padded -- always 10 chars */
+    int			start_line;	/* For PROGRAM blocks.  -1 == none */
+    int			load_address;	/* For CODE blocks */
+    int			length;
+} TAPContent;
+
+
+/* ---------------------------------------- TAP FILE INTERFACES
+*/
+
 
 /* Loads a block from a TAP file.  Returns FALSE for failure.
 */
-int	TAPLoad(FILE *fp, Z80Byte id, Z80Word *addr,
-		Z80Word *len, SNAP_Poke poke);
+int		TAPLoad(FILE *fp, Z80Byte id, Z80Word *addr,
+			Z80Word *len, SNAP_Poke poke);
 
 
 /* Saves a block to a TAP file.  Returns FALSE for failure
    (which it never does as long as fp is not NULL).
 */
-int	TAPSave(FILE *fp, Z80Byte id, Z80Word *addr,
-		Z80Word *len, SNAP_Peek peek);
+int		TAPSave(FILE *fp, Z80Byte id, Z80Word *addr,
+			Z80Word *len, SNAP_Peek peek);
+
+
+/* Returns a list of the contents of the passed TAP file, NULL if there is no
+   content.  A non-NULL return must be freed after use.  fp can point to any
+   location in the file and will be restored after use.  no contains the number
+   of items in the returned array, zero if none.
+*/
+TAPContent	*TAPListContents(FILE *fp, int *no);
 
 
 #endif

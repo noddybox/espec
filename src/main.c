@@ -36,6 +36,7 @@
 #include "kbbmp.h"
 #include "exit.h"
 #include "tape.h"
+#include "snap.h"
 #include "util.h"
 #include "audio.h"
 #include "joystick.h"
@@ -139,6 +140,7 @@ static void TapeMenu(void)
     enum opts
     {
     	VIEW,
+	LIST,
     	LOADING,
     	SAVING,
 	CLOSE_ALL,
@@ -148,6 +150,7 @@ static void TapeMenu(void)
     static const GUIMenuItem menu[] = 
     {
 	{VIEW,		"View mounted tapes",			NULL},
+	{LIST,		"List files in input tape file",	NULL},
 	{LOADING,	"Select tape file for loading",		NULL},
 	{SAVING,	"Select tape file for saving",		NULL},
 	{CLOSE_ALL,	"Close all open tape files",		NULL},
@@ -167,6 +170,91 @@ static void TapeMenu(void)
 	    case VIEW:
 		TAPEDisplayInfo();
 		break;
+
+	    case LIST:
+	    {
+		FILE *fp = TAPEFile(TAP_IN);
+
+		if (fp)
+		{
+		    int no;
+		    TAPContent *content = TAPListContents(fp, &no);
+
+		    if (content)
+		    {
+			char **list;
+			int f;
+
+			list = Malloc(sizeof *list * no);
+
+			for(f = 0; f < no ;f++)
+			{
+			    list[f] = Malloc(80);
+
+			    if (content[f].type == TAP_PROGRAM_TYPE)
+			    {
+				if (content[f].start_line == -1)
+				{
+				    snprintf(list[f], 80,
+				    		"%-10.10s BASIC",
+				    		content[f].filename);
+				}
+				else
+				{
+				    snprintf(list[f], 80,
+				    		"%-10.10s BASIC Start Line %d",
+				    		content[f].filename,
+						content[f].start_line);
+				}
+			    }
+			    else if (content[f].type == TAP_CODE_TYPE)
+			    {
+				snprintf(list[f], 80,
+					    "%-10.10s CODE Load address %4.4x",
+					    content[f].filename,
+					    (unsigned)content[f].load_address);
+			    }
+			    else if (content[f].type == TAP_NUMBER_ARRAY_TYPE)
+			    {
+				snprintf(list[f], 80,
+					    "%-10.10s NUMBER ARRAY",
+					    content[f].filename);
+			    }
+			    else if (content[f].type == TAP_CHAR_ARRAY_TYPE)
+			    {
+				snprintf(list[f], 80,
+					    "%-10.10s CHAR ARRAY",
+					    content[f].filename);
+			    }
+			    else 
+			    {
+				snprintf(list[f], 80, "%-10.10s INVALID FILE",
+							"");
+			    }
+			}
+
+			GUIDisplayList("TAP CONTENTS", no, GUI_LIST_CAST(list));
+
+			for(f = 0; f < no ;f++)
+			{
+			    free(list[f]);
+			}
+
+		    	free(list);
+		    	free(content);
+		    }
+		    else
+		    {
+			GUIMessage(eMessageBox, "NOTICE", "No content");
+		    }
+		}
+		else
+		{
+		    GUIMessage(eMessageBox, "ERROR", "No open input tape");
+		}
+
+		break;
+	    }
 
 	    case LOADING:
 		TAPESelectInput();

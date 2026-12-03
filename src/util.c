@@ -126,7 +126,7 @@ const char *Dirname(const char *path)
     while(p>dir && *p!=DIRSEP)
     	p--;
 
-    if (p>path)
+    if (p>dir)
     {
     	p++;
 	*p=0;

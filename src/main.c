@@ -282,7 +282,7 @@ static void ConfigureDevices(void)
 {
     enum constants
     {
-    	NUM = 5
+    	NUM = 4
     };
 
     static IConfigVar config[NUM] =

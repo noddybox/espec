@@ -74,6 +74,10 @@ you load or save then a file selector is displayed to select the tape.
 
 View the currently open TAP files.
 
+### List files in input tape file
+
+Lists the files in an TAP file open for loading.
+
 ### Select tape file for loading
 
 Select the TAP file to use for loading.  If one isn't defined when a LOAD is

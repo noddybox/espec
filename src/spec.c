@@ -157,13 +157,6 @@ static JoystickButton	last_joystick;
 */
 static struct
 {
-    int		move_x;
-    int		move_y;
-    Z80Byte	buttons;
-} amx_mouse;
-
-static struct
-{
     Z80Byte	x;
     Z80Byte	y;
     Z80Byte	buttons;
@@ -263,7 +256,6 @@ static const MatrixMap keymap[]=
 */
 #define SCANLINE_TIMER	eZ80_Timer_1
 #define AUDIO_TIMER	eZ80_Timer_2
-#define PRINTER_TIMER	eZ80_Timer_3
 
 /* Sound emulation
 */
@@ -907,33 +899,6 @@ static void HandleJoystick(JoystickButton button, int pressed)
 
 static void HandleMouseButton(MouseButton button, int pressed)
 {
-    if (IConfig(CONF_AMX_MOUSE))
-    {
-	int bit = 0;
-
-	switch(button)
-	{
-	    case MOUSE_Left:
-		bit = 7;
-		break;
-	    case MOUSE_Middle:
-	    	bit = 6;
-		break;
-	    case MOUSE_Right:
-	    	bit = 5;
-		break;
-	}
-
-	if (pressed)
-	{
-	    CLRBIT(amx_mouse.buttons, bit);
-	}
-	else
-	{
-	    SETBIT(amx_mouse.buttons, bit);
-	}
-    }
-
     if (IConfig(CONF_KEMPSTON_MOUSE))
     {
 	int bit = 0;
@@ -1010,7 +975,6 @@ void SPECInit(Z80 *z80)
     printer.bitmap = Malloc(PRINTER_PITCH);
     memset(printer.bitmap, 0, PRINTER_PITCH);
 
-    amx_mouse.buttons = 0xe0;
     kempston_mouse.buttons = 0xff;
 
     SPECReset(z80);
@@ -1089,33 +1053,6 @@ Z80Byte SPECReadPort(Z80 *z80, Z80Word port)
 
 	    case 0xff:
 		value = kempston_mouse.y;
-	    	break;
-
-	    default:
-	    	break;
-	}
-    }
-
-    /* AMX Mouse
-    */
-    if (IConfig(CONF_AMX_MOUSE))
-    {
-	switch(lo)
-	{
-	    case 0x1f:
-	    	break;
-
-	    case 0x3f:
-	    	break;
-
-	    case 0x5f:
-	    	break;
-
-	    case 0x7f:
-	    	break;
-
-	    case 0xdf:
-		value = amx_mouse.buttons;
 	    	break;
 
 	    default:

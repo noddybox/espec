@@ -30,9 +30,6 @@ kempston_joystick	1
 # Whether to enable Fuller joysticks (1) or disable them (0).  Defaults to 1.
 fuller_joystick		1
 
-# Whether to enable AMX mouse (1) or disable it (0).  Defaults to 0.
-amx_mouse		0
-
 # Whether to enable Kempston mouse (1) or disable it (0).  Defaults to 0.
 kempston_mouse		0
 

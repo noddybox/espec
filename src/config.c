@@ -43,7 +43,6 @@ static int	trace=0;
 static int	volume=0;
 static int	kempston_joystick=1;
 static int	fuller_joystick=1;
-static int	amx_mouse=0;
 static int	kempston_mouse=0;
 static int	zx_printer=0;
 
@@ -62,7 +61,6 @@ static const struct
 		{"volume",		&volume,		TRUE},
 		{"kempston_joystick",	&kempston_joystick,	TRUE},
 		{"fuller_joystick",	&fuller_joystick,	TRUE},
-		{"amx_mouse",		&amx_mouse,		TRUE},
 		{"kempston_mouse",	&kempston_mouse,	TRUE},
 		{"zx_printer",		&zx_printer,		TRUE},
 		{NULL,			NULL,			FALSE}
@@ -92,7 +90,6 @@ static const struct
     {CONF_VOLUME,		&volume,		0,	63},
     {CONF_KEMPSTON_JOYSTICK,	&kempston_joystick,	0,	1},
     {CONF_FULLER_JOYSTICK,	&fuller_joystick,	0,	1},
-    {CONF_AMX_MOUSE,		&amx_mouse,		0,	1},
     {CONF_KEMPSTON_MOUSE,	&kempston_mouse,	0,	1},
     {CONF_ZX_PRINTER,		&zx_printer,		0,	1},
     {0,				NULL,			0,	0}
@@ -122,7 +119,6 @@ static const struct
     {CONF_VOLUME,		"Sound Volume"},
     {CONF_KEMPSTON_JOYSTICK,	"Kempston Joystick"},
     {CONF_FULLER_JOYSTICK,	"Fuller Joystick"},
-    {CONF_AMX_MOUSE,		"AMX Mouse"},
     {CONF_KEMPSTON_MOUSE,	"Kempston Mouse"},
     {CONF_ZX_PRINTER,		"ZX Printer"},
     {0,				NULL}

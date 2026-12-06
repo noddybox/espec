@@ -110,14 +110,14 @@ int TAPLoad(FILE *fp, Z80Byte id, Z80Word *addr, Z80Word *len, SNAP_Poke poke)
     type=GetByte(fp);
     csum=id;
 
+    /* Knock of block type from length
+    */
+    blen--;
+
     /* Have we found the requested block?
     */
     if (id==type)
     {
-    	/* Knock of block type
-	*/
-	blen--;
-
 	while(blen && *len)
 	{
 	    b=GetByte(fp);

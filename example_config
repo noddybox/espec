@@ -18,9 +18,6 @@ frames			50
 # An integer scale ratio.  Defaults to 1.
 scale			1
 
-# Trace the state of the Z80 to stdout if 1.  Defaults to 0.
-trace			0
-
 # The volume of generated sound in the range 0 to 63.
 volume			16
 

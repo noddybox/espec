@@ -39,7 +39,6 @@ static char	tapedir[MAX_PATH_BUFF]=".";
 static int	fullscreen=FALSE;
 static int	frames=50;
 static int	scale=1;
-static int	trace=0;
 static int	volume=0;
 static int	kempston_joystick=1;
 static int	fuller_joystick=1;
@@ -57,7 +56,6 @@ static const struct
 		{"fullscreen",		&fullscreen,		TRUE},
 		{"frames",		&frames,		TRUE},
 		{"scale",		&scale,			TRUE},
-		{"trace",		&trace,			TRUE},
 		{"volume",		&volume,		TRUE},
 		{"kempston_joystick",	&kempston_joystick,	TRUE},
 		{"fuller_joystick",	&fuller_joystick,	TRUE},
@@ -86,7 +84,6 @@ static const struct
     {CONF_FULLSCREEN,		&fullscreen,		0,	1},
     {CONF_FRAMES_PER_SEC,	&frames,		1,	100},
     {CONF_SCALE,		&scale,			1,	10},
-    {CONF_TRACE,		&trace,			0,	1},
     {CONF_VOLUME,		&volume,		0,	63},
     {CONF_KEMPSTON_JOYSTICK,	&kempston_joystick,	0,	1},
     {CONF_FULLER_JOYSTICK,	&fuller_joystick,	0,	1},
@@ -115,7 +112,6 @@ static const struct
     {CONF_FULLSCREEN,		"Full screen"},
     {CONF_FRAMES_PER_SEC,	"Frames per second"},
     {CONF_SCALE,		"Display scale"},
-    {CONF_TRACE,		"Trace Z80"},
     {CONF_VOLUME,		"Sound Volume"},
     {CONF_KEMPSTON_JOYSTICK,	"Kempston Joystick"},
     {CONF_FULLER_JOYSTICK,	"Fuller Joystick"},

@@ -331,14 +331,11 @@ int main(int argc, char *argv[])
     Z80 *z80;
     SDL_Event *e;
     int quit;
-    int trace;
     int inital_menu;
     int f;
     GFX_Bitmap bitmap;
 
     ConfigRead();
-
-    trace=IConfig(CONF_TRACE);
 
     z80=Z80Init(SPECPeek,SPECPoke,SPECReadPort,SPECWritePort,SPECDisPeek);
 
@@ -423,12 +420,6 @@ int main(int argc, char *argv[])
 
 	Z80SingleStep(z80);
 
-	if (trace)
-	{
-	    DisplayState(z80);
-	    GFXEndFrame(FALSE);
-	}
-
 	if ((brk=Break()))
 	{
 	    GUIMessage(eMessageBox,"BREAKPOINT","%s",brk);
@@ -459,8 +450,7 @@ int main(int argc, char *argv[])
 				   "F8  - Configure attached devices  \n"
 				   "F9  - View ZX Printer output      \n"
 				   "F10 - Set volume                  \n"
-				   "F11 - Memory Menu                 \n"
-				   "F12 - Toggle onscreen trace       ");
+				   "F11 - Memory Menu                 ");
 		    break;
 
 		case SDLK_F2:
@@ -530,11 +520,6 @@ int main(int argc, char *argv[])
 		case SDLK_F11:
 		    if (e->key.state==SDL_PRESSED)
 		    	quit=MemoryMenu(z80);
-		    break;
-
-		case SDLK_F12:
-		    if (e->key.state==SDL_PRESSED)
-		    	trace=!trace;
 		    break;
 
 		default:

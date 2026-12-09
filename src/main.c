@@ -450,7 +450,8 @@ int main(int argc, char *argv[])
 				   "F8  - Configure attached devices  \n"
 				   "F9  - View ZX Printer output      \n"
 				   "F10 - Set volume                  \n"
-				   "F11 - Memory Menu                 ");
+				   "F11 - Memory Menu                 \n"
+				   "F12 - Load Z80 snapshot file      ");
 		    break;
 
 		case SDLK_F2:
@@ -521,6 +522,20 @@ int main(int argc, char *argv[])
 		    if (e->key.state==SDL_PRESSED)
 		    	quit=MemoryMenu(z80);
 		    break;
+
+		case SDLK_F12:
+		{
+		    static char path[MAX_PATH_BUFF] = "";
+
+		    if (GUIFileSelect("SELECT Z80 TO LOAD", TRUE,
+				      path[0] ? path :
+				      		SConfig(CONF_Z80_SNAPDIR),
+				      path, "z80"))
+		    {
+		    	SPECLoadZ80(z80, path);
+		    }
+		    break;
+		}
 
 		default:
 		    SPECKeyEvent(e);

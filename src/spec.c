@@ -938,6 +938,20 @@ static void HandleMouseMove(int x, int y, int dx, int dy)
 }
 
 
+static void SnapSet(Z80HardwareSetting setting, long value)
+{
+    switch(setting)
+    {
+    	case SNAP_Z80_SET_BORDER:
+	    border = value;
+	    break;
+
+	default:
+	    break;
+    }
+}
+
+
 /* ---------------------------------------- EXPORTED INTERFACES
 */
 void SPECInit(Z80 *z80)
@@ -1696,4 +1710,15 @@ void SPECDisplayPrinterOutput(void)
     GUIMonoBitmap(PRINTER_WIDTH, printer.y,
     		  GFXRGB(255, 255, 255), GFXRGB(0, 0, 0),
 		  printer.bitmap);
+}
+
+
+void SPECLoadZ80(Z80 *z80, const char *path)
+{
+    const char *error = SNAPZ80Load(path, z80, SnapPoke, SnapSet);
+
+    if (error)
+    {
+    	GUIMessage(eMessageBox, "ERROR", "%s", error);
+    }
 }

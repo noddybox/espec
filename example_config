@@ -7,6 +7,10 @@ rompath			/path/to/spec48.rom
 # directory
 tapedir			/path/to/tap_files
 
+# Path where Z80 snap files are located for loading.  Defaults to the current
+# directory
+z80dir			/path/to/Z80_files
+
 # 1 for fullscreen, 0 for windowed.  Defaults to windowed
 fullscreen		0
 

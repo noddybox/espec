@@ -76,4 +76,8 @@ void		SPECDisplayJoytick(void);
 */
 void		SPECDisplayPrinterOutput(void);
 
+/* Interfaces for Z80 snapshot files
+*/
+void		SPECLoadZ80(Z80 *z80, const char *path);
+
 #endif

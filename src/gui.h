@@ -123,7 +123,7 @@ void		GUIDisplayList(const char *title, int no,
 
 	char file[MAX_PATH_BUFF]="/home/foobar/dir/file.tap";
 
-	if (GUI_Fsel("Select tape",TRUE,file,file,"tap"))
+	if (GUIFileSelect("Select tape",TRUE,file,file,"tap"))
 	    ....
 
    Will work fine.

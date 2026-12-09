@@ -56,6 +56,13 @@ typedef struct
     int			length;
 } TAPContent;
 
+typedef enum
+{
+    SNAP_Z80_SET_BORDER
+} Z80HardwareSetting;
+
+typedef void	(*SNAP_Set)(Z80HardwareSetting setting, long val);
+
 
 /* ---------------------------------------- TAP FILE INTERFACES
 */
@@ -80,6 +87,17 @@ int		TAPSave(FILE *fp, Z80Byte id, Z80Word *addr,
    of items in the returned array, zero if none.
 */
 TAPContent	*TAPListContents(FILE *fp, int *no);
+
+
+/* ---------------------------------------- Z80 FILE INTERFACES
+*/
+
+
+/* Load a Z80 snapshot file.  If loading fails then an error reason is
+   returned, otherwise NULL is returned.
+*/
+const char	*SNAPZ80Load(const char *path, Z80 *z80,
+			    SNAP_Poke poke, SNAP_Set setting);
 
 
 #endif

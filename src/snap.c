@@ -55,6 +55,17 @@ static Z80Word GetLSBWord(FILE *fp)
 }
 
 
+static Z80Word GetLSBWordAt(FILE *fp, long offset)
+{
+    if (fp)
+    {
+	fseek(fp, offset, SEEK_SET);
+    }
+
+    return GetLSBWord(fp);
+}
+
+
 static void PutLSBWord(FILE *fp, Z80Word w)
 {
     if (fp)
@@ -76,14 +87,71 @@ static Z80Byte GetByte(FILE *fp)
 }
 
 
+static int GetByteAt(FILE *fp, long offset)
+{
+    if (fp)
+    {
+	int c;
+
+	fseek(fp, offset, SEEK_SET);
+
+	c = getc(fp);
+
+	return c == EOF ? 0 : c;
+    }
+
+    return 0;
+}
+
+
 static void PutByte(FILE *fp, Z80Byte b)
 {
     putc(b,fp);
 }
 
 
+static void Z80Decompress(Z80Byte *buff, long bufflen, SNAP_Poke poke,
+			  Z80Word addr, Z80Word len)
+{
+    size_t si;
 
-/* ---------------------------------------- INTERFACES
+    si = 0;
+
+    while(si < bufflen)
+    {
+    	if ((si - bufflen) > 3 && buff[si] == 0x00 && buff[si + 1] == 0xed &&
+		buff[si + 2] == 0xed && buff[si + 3] == 0x00)
+	{
+	    return;
+	}
+    	else if ((si - bufflen) > 3 && buff[si] == 0xed && buff[si + 1] == 0xed)
+	{
+	    int count = buff[si + 2];
+	    int value = buff[si + 3];
+
+	    for(; count; count--)
+	    {
+		if (poke)
+		{
+		    poke(addr++, value);
+		}
+	    }
+
+	    si += 4;
+	}
+	else
+	{
+	    if (poke)
+	    {
+		poke(addr++, buff[si++]);
+	    }
+	}
+    }
+}
+
+
+
+/* ---------------------------------------- TAP INTERFACES
 */
 int TAPLoad(FILE *fp, Z80Byte id, Z80Word *addr, Z80Word *len, SNAP_Poke poke)
 {
@@ -256,4 +324,183 @@ TAPContent *TAPListContents(FILE *fp, int *no)
 
     fseek(fp, pos, SEEK_SET);
     return result;
+}
+
+
+/* ---------------------------------------- Z80 SNAPSHOT INTERFACES
+*/
+const char *SNAPZ80Load(const char *path, Z80 *z80,
+			SNAP_Poke poke, SNAP_Set setting)
+{
+    static char error[1204];
+    FILE *fp;
+    Z80State state;
+    Z80Byte flags;
+    int v23 = FALSE;
+    long mem_start;
+    long file_length;
+
+    Z80GetState(z80, &state);
+
+    fp = fopen(path, "rb");
+
+    if (!fp)
+    {
+    	snprintf(error, sizeof error, "Couldn't open:\n%s", path);
+	return error;
+    }
+
+    fseek(fp, 0, SEEK_END);
+    file_length = ftell(fp);
+
+    state.PC = GetLSBWordAt(fp, 6);
+    v23 = state.PC == 0;
+
+    state.AF = GetByteAt(fp, 0) << 8 | GetByteAt(fp, 1);
+    state.BC = GetLSBWordAt(fp, 2);
+    state.DE = GetLSBWordAt(fp, 13);
+    state.HL = GetLSBWordAt(fp, 4);
+    state.SP = GetLSBWordAt(fp, 8);
+    state.AF_ = GetByteAt(fp, 21) << 8 | GetByteAt(fp, 22);
+    state.BC_ = GetLSBWordAt(fp, 15);
+    state.DE_ = GetLSBWordAt(fp, 17);
+    state.HL_ = GetLSBWordAt(fp, 19);
+    state.IY = GetLSBWordAt(fp, 23);
+    state.IX = GetLSBWordAt(fp, 25);
+    state.IFF1 = GetByteAt(fp, 27);
+    state.IFF2 = GetByteAt(fp, 28);
+    state.IM = GetByteAt(fp, 29) & 0x03;
+
+    flags = GetByteAt(fp, 12);
+
+    state.R = (GetByteAt(fp, 11) | 0x7f) | (flags & 0x01) << 7;
+
+    mem_start = 30;
+
+    if (v23)
+    {
+	if (GetByteAt(fp, 34) > 1)
+	{
+	    snprintf(error, sizeof error, "Unsupported hardware model");
+	    fclose(fp);
+	    return error;
+	}
+
+	state.PC = GetLSBWordAt(fp, 32);
+	mem_start += GetLSBWordAt(fp, 30) + 2;
+    }
+
+    fseek(fp, mem_start, SEEK_SET);
+
+    if (v23)
+    {
+	int len = GetLSBWord(fp);
+	int page = GetByte(fp);
+
+    	while(len > 0)
+	{
+	    Z80Word addr;
+
+	    switch(page)
+	    {
+	    	case 4:
+		    addr = 0x8000;
+		    break;
+		case 5:
+		    addr = 0xc000;
+		    break;
+		case 8:
+		    addr = 0x4000;
+		    break;
+		default:
+		    addr = 0;
+		    break;
+	    }
+
+	    if (len == 0xffff)
+	    {
+		for(int f; f < 0x4000; f++)
+		{
+		    Z80Byte b = GetByte(fp);
+
+		    if (addr > 0)
+		    {
+		    	poke(addr++, b);
+		    }
+		}
+	    }
+	    else
+	    {
+		Z80Byte *buff;
+
+		buff = Malloc(len);
+
+		for(int f = 0; f < len; f++)
+		{
+		    buff[f] = GetByte(fp);
+		}
+
+		Z80Decompress(buff, len, addr == 0 ? NULL:poke, addr, 0x4000);
+
+		free(buff);
+	    }
+
+	    len = GetLSBWord(fp);
+	    page = GetByte(fp);
+	}
+    }
+    else
+    {
+    	int compressed = flags & 0x20;
+
+	if (!compressed)
+	{
+	    Z80Word addr;
+
+	    if ((file_length - mem_start) < 0xc000)
+	    {
+		snprintf(error, sizeof error, "Uncompressed data too short");
+		fclose(fp);
+		return error;
+	    }
+
+	    if ((file_length - mem_start) > 0xc000)
+	    {
+		snprintf(error, sizeof error, "Uncompressed data too long");
+		fclose(fp);
+		return error;
+	    }
+
+	    addr = 0x4000;
+
+	    while(addr > 0)
+	    {
+	    	poke(addr++, GetByte(fp));
+	    }
+	}
+	else
+	{
+	    Z80Byte *buff;
+	    long len = file_length - mem_start;
+
+	    buff = Malloc(len);
+
+	    for(long f = 0; f < file_length - mem_start; f++)
+	    {
+	    	buff[f] = GetByte(fp);
+	    }
+
+	    Z80Decompress(buff, len, poke, 0x4000, 0xc000);
+
+	    free(buff);
+	}
+    }
+
+    fclose(fp);
+
+    setting(SNAP_Z80_SET_BORDER, (flags >> 1) | 7);
+
+    Z80SetState(z80, &state);
+
+    return NULL;
 }

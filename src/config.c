@@ -36,6 +36,7 @@ static char	config_path[MAX_PATH_BUFF];
 
 static char	rompath[MAX_PATH_BUFF]="./spec48.rom";
 static char	tapedir[MAX_PATH_BUFF]=".";
+static char	z80snapdir[MAX_PATH_BUFF]=".";
 static int	fullscreen=FALSE;
 static int	frames=50;
 static int	scale=1;
@@ -53,6 +54,7 @@ static const struct
 } config[]= {
 		{"rompath",		rompath,		FALSE},
 		{"tapedir",		tapedir,		FALSE},
+		{"z80dir",		z80snapdir,		FALSE},
 		{"fullscreen",		&fullscreen,		TRUE},
 		{"frames",		&frames,		TRUE},
 		{"scale",		&scale,			TRUE},
@@ -100,6 +102,7 @@ static const struct
 {
     {CONF_ROMFILE,	rompath},
     {CONF_TAPEDIR,	tapedir},
+    {CONF_Z80_SNAPDIR,	z80snapdir},
     {0,			NULL}
 };
 
@@ -128,6 +131,7 @@ static const struct
 {
     {CONF_ROMFILE,		"Path to ROM image"},
     {CONF_TAPEDIR,		"Initial tape directory"},
+    {CONF_Z80_SNAPDIR,		"Initial Z80 snapshot directory"},
     {0,				NULL}
 };
 

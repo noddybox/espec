@@ -91,7 +91,6 @@ static int Z80_CheckInterrupt(Z80 *cpu)
 		    INC_R;
 		    TSTATE(2);
 		    Z80_Decode(cpu,cpu->devbyte);
-		    return TRUE;
 		    break;
 
 		case 1:

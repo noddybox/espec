@@ -526,13 +526,15 @@ int main(int argc, char *argv[])
 		case SDLK_F12:
 		{
 		    static char path[MAX_PATH_BUFF] = "";
+		    int loaded = FALSE;
 
-		    if (GUIFileSelect("SELECT Z80 TO LOAD", TRUE,
-				      path[0] ? path :
-				      		SConfig(CONF_Z80_SNAPDIR),
-				      path, "z80"))
+		    while (!loaded && GUIFileSelect
+		    			("SELECT Z80 TO LOAD", TRUE,
+					  path[0] ? path :
+						   SConfig(CONF_Z80_SNAPDIR),
+					  path, "z80"))
 		    {
-		    	SPECLoadZ80(z80, path);
+		    	loaded = SPECLoadZ80(z80, path);
 		    }
 		    break;
 		}

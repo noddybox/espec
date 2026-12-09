@@ -1713,7 +1713,7 @@ void SPECDisplayPrinterOutput(void)
 }
 
 
-void SPECLoadZ80(Z80 *z80, const char *path)
+int SPECLoadZ80(Z80 *z80, const char *path)
 {
     const char *error = SNAPZ80Load(path, z80, SnapPoke, SnapSet);
 
@@ -1721,4 +1721,6 @@ void SPECLoadZ80(Z80 *z80, const char *path)
     {
     	GUIMessage(eMessageBox, "ERROR", "%s", error);
     }
+
+    return !error;
 }

@@ -35,6 +35,7 @@
 #include "util.h"
 #include "expr.h"
 #include "file.h"
+#include "config.h"
 
 #include <SDL.h>
 
@@ -358,6 +359,7 @@ static void DisplayMenu(void)
 	"R   - Reset                 ",
 	"B   - Save breakpoints      ",
 	"O   - Load breakpoints      ",
+	"Z   - Load Z80 snapshot     ",
 	"X   - Exit (without confirm)",
     	"ESC - Return                ",
 	NULL
@@ -1535,6 +1537,19 @@ static void DoLoadBreakpoints(Z80 *z80)
 }
 
 
+static void DoLoadZ80Snapshot(Z80 *z80)
+{
+    static char path[MAX_PATH_BUFF] = "";
+
+    if (GUIFileSelect("SELECT Z80 TO LOAD", TRUE,
+			  path[0] ? path : SConfig(CONF_Z80_SNAPDIR),
+			  path, "z80"))
+    {
+	SPECLoadZ80(z80, path);
+    }
+}
+
+
 /* ---------------------------------------- EXPORTED INTERFACES
 */
 int MemoryMenu(Z80 *z80)
@@ -1636,6 +1651,10 @@ int MemoryMenu(Z80 *z80)
 
 		case 'O':
 		    DoLoadBreakpoints(z80);
+		    break;
+
+		case 'Z':
+		    DoLoadZ80Snapshot(z80);
 		    break;
 
 		default:

@@ -432,6 +432,13 @@ static Stack *ToPostfix(const char *expr)
 
 	    prev_was_op=op->allow_unary;
 	}
+	else if (isspace((unsigned char)*expr))
+	{
+	    while(*expr && isspace((unsigned char)*expr))
+	    {
+	    	*expr++;
+	    }
+	}
 	else
 	{
 	    /* Found an operand - parse and store the operand

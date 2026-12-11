@@ -45,7 +45,6 @@
 #define GREEN		GFXRGB(100,255,100)
 #define BLUE		GFXRGB(100,100,255)
 
-#define TRACE		"trace"
 #define TRACEMEM_WIN	10
 
 #define HI(w)		(((w)&0xff00)>>8)
@@ -360,6 +359,7 @@ static void DisplayMenu(void)
 	"B   - Save breakpoints      ",
 	"O   - Load breakpoints      ",
 	"Z   - Load Z80 snapshot     ",
+	"D   - Delete trace file     ",
 	"X   - Exit (without confirm)",
     	"ESC - Return                ",
 	NULL
@@ -875,7 +875,7 @@ static void EnableTrace(Z80 *z80, Z80State *s)
 {
     if (!trace)
     {
-    	trace=fopen(TRACE,"wb");
+    	trace = fopen(SConfig(CONF_TRACEFILE), "wb");
 
 	if (trace)
 	{
@@ -933,7 +933,7 @@ static void PlaybackTrace(Z80 *z80)
     Z80Word pc;
     Trace t;
 
-    fp=fopen(TRACE,"rb");
+    fp=fopen(SConfig(CONF_TRACEFILE),"rb");
 
     if (!fp)
     {
@@ -1655,6 +1655,10 @@ int MemoryMenu(Z80 *z80)
 
 		case 'Z':
 		    DoLoadZ80Snapshot(z80);
+		    break;
+
+		case 'D':
+		    remove(SConfig(CONF_TRACEFILE));
 		    break;
 
 		default:

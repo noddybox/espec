@@ -51,6 +51,7 @@ typedef enum
     CONF_ROMFILE,
     CONF_TAPEDIR,
     CONF_Z80_SNAPDIR,
+    CONF_TRACEFILE,
     CONF_NUM_STRING
 } SConfigVar;
 

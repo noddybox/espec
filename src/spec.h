@@ -54,6 +54,7 @@ const Z80Label	*SPECGetLabel(void);
 const char	*SPECInfo(Z80 *z80);
 void		SPECEnableScreen(int enable);
 void		SPECShowScreen(void);
+const Z80Byte	*SPECCurrentRam(void);
 
 /* Called when the machine is reset
 */

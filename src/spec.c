@@ -1270,6 +1270,12 @@ void SPECShowScreen(void)
 }
 
 
+const Z80Byte *SPECCurrentRam(void)
+{
+    return mem + ROMLEN;
+}
+
+
 void SPECReset(Z80 *z80)
 {
     int f;

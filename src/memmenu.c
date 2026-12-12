@@ -1095,7 +1095,7 @@ static void LoadStep(FILE *fp, long step, Trace *t)
 
 	    for(int f = 0; f < t->change_count; f++)
 	    {
-	    	trace_mem[change[f].addr] = change[f].val;
+	    	trace_mem[RAMSTART + change[f].addr] = change[f].val;
 	    }
 	}
     } while(step--);

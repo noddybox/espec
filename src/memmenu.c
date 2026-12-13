@@ -577,8 +577,8 @@ static void DoDisassem(Z80 *z80, const Z80State *s)
 				    "L           - Load from file    \n"
 				    "S           - Save to file      \n"
 				    "Enter       - Enter address     \n"
-				    "Up          - Prev byte         \n"
-				    "Down        - Next op           \n"
+				    "Up          - Prev line         \n"
+				    "Down        - Next line         \n"
 				    "Page Up     - Back 1 page       \n"
 				    "Page Down   - Forward 1 page    \n"
 				    "Left        - Back 1 byte       \n"
@@ -1103,6 +1103,189 @@ static void LoadStep(FILE *fp, long step, Trace *t)
     rewind(fp);
 }
 
+static void PlaybackViewer(const Z80State *s)
+{
+    static int hexmode = FALSE;
+    Z80Word pc = s->PC;
+    int quit = FALSE;
+
+    while(!quit)
+    {
+	SDL_Event *e;
+	int is_text;
+	Z80Word curr=0;
+	Z80Word next=0;
+	int f;
+
+	GFXClear(BLACK);
+
+    	Centre("TRACE MEMORY VIEWER",0,WHITE);
+    	Centre("Press F1 for help",9,RED);
+
+	curr = pc;
+
+	for(f=0;f<GFX_HEIGHT/8-8;f++)
+	{
+	    char s[80];
+	    char *p;
+	    int y;
+
+	    y=24+f*8;
+
+	    GFXPrint(0,y,GREEN,"%4.4x",curr);
+
+	    if (hexmode)
+	    {
+		int n;
+		char asc[9];
+
+	    	for(n=0;n<8;n++)
+		{
+		    Z80Byte b = trace_mem[curr];
+
+		    GFXPrint(40+n*24,y,WHITE,"%2.2x",(unsigned)b);
+
+		    curr++;
+
+		    if (isprint(b))
+		    	asc[n]=b;
+		    else
+		    	asc[n]='.';
+		}
+
+		asc[8]=0;
+
+		GFXPrint(40+8*24,y,RED,"%s",asc);
+	    }
+	    else
+	    {
+		strcpy(s, Z80Disassemble(trace_cpu, &curr));
+
+		p=strtok(s, ";");
+		GFXPrint(40, y, WHITE, "%s", p);
+	    }
+
+	    if (f == 0)
+		next=curr;
+	}
+
+	GFXEndFrame(FALSE);
+
+	e = GFXWaitKey(&is_text);
+
+	if (!is_text)
+	{
+	    switch(e->key.keysym.sym)
+	    {
+		case SDLK_F1:
+		    if (hexmode)
+		    {
+			GUIMessage(eMessageBox, "HEX MODE HELP","%s",
+				    "ESC         - Exit              \n"
+				    "H           - Switch disassembly\n"
+				    "Enter       - Enter address     \n"
+				    "Up          - Prev line         \n"
+				    "Down        - Next line         \n"
+				    "Page Up     - Back 1 page       \n"
+				    "Page Down   - Forward 1 page    \n"
+				    "Left        - Back 1 byte       \n"
+				    "Right       - Forward 1 bytes   ");
+		    }
+		    else
+		    {
+			GUIMessage(eMessageBox, "DISASSEMBLY HELP","%s",
+				    "ESC         - Exit              \n"
+				    "H           - Switch hex mode   \n"
+				    "Enter       - Enter address     \n"
+				    "Up          - Prev byte         \n"
+				    "Down        - Next op           \n"
+				    "Page Up     - Back 1 page       \n"
+				    "Page Down   - Forward 1 page    \n"
+				    "Left        - Forward 1024 bytes\n"
+				    "Right       - Back 1024 bytes   ");
+		    }
+		    break;
+
+		case SDLK_ESCAPE:
+		    quit = TRUE;
+		    break;
+
+		case SDLK_RETURN:
+		case SDLK_KP_ENTER:
+		{
+		    const char *p = GUIInputString("Address?", "");
+
+		    if (p && *p)
+		    {
+		    	pc = (Z80Word)strtol(p, NULL, 0);
+		    }
+
+		    break;
+		}
+
+		case SDLK_UP:
+		    if (hexmode)
+			pc-=8;
+		    else
+			pc--;
+		    break;
+
+		case SDLK_DOWN:
+		    pc=next;
+		    break;
+
+		case SDLK_PAGEUP:
+		    if (hexmode)
+			pc-=21*8;
+		    else
+			pc-=21;
+		    break;
+
+		case SDLK_PAGEDOWN:
+		    pc=curr;
+		    break;
+
+		case SDLK_LEFT:
+		    if (hexmode)
+		    {
+		    	pc--;
+		    }
+		    else
+		    {
+			pc -= 1024;
+		    }
+		    break;
+
+		case SDLK_RIGHT:
+		    if (hexmode)
+		    {
+		    	pc++;
+		    }
+		    else
+		    {
+			pc += 1024;
+		    }
+		    break;
+
+		default:
+		    break;
+	    }
+	}
+	else
+	{
+	    switch(toupper(GFX_TEXT_ASCII(e)))
+	    {
+		case 'H':
+		    hexmode=!hexmode;
+		    break;
+
+		default:
+		    break;
+	    }
+	}
+    }
+}
+
 
 static void PlaybackTrace(Z80 *z80)
 {
@@ -1231,7 +1414,8 @@ static void PlaybackTrace(Z80 *z80)
 			   "ESC       - Exit                     \n"
 			   "Enter     - Step number              \n"
 			   "P         - Search for PC            \n"
-			   "M         - Change register display  \n"
+			   "R         - Change register display  \n"
+			   "M         - Memory viewer            \n"
 			   "Up        - Prev step                \n"
 			   "Down      - Next step                \n"
 			   "Page Up   - Back 50 steps            \n"
@@ -1327,8 +1511,12 @@ static void PlaybackTrace(Z80 *z80)
 		    }
 		    break;
 
-		case 'M':
+		case 'R':
 		    regdisp = (regdisp + 1) % 4;
+		    break;
+
+		case 'M':
+		    PlaybackViewer(&t.s);
 		    break;
 
 		default:

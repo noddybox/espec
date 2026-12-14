@@ -396,3 +396,16 @@ void Z80SetTimer(Z80 *cpu, Z80Timer timer, Z80Val value)
 {
     cpu->timer[timer] = value;
 }
+
+
+Z80Byte	Z80ReadMemoryByte(Z80 *cpu, Z80Word address)
+{
+    return cpu->disread(cpu, address);
+}
+
+
+Z80Word	Z80ReadMemoryWord(Z80 *cpu, Z80Word address)
+{
+    return (Z80Word)cpu->disread(cpu, address) |
+	   (Z80Word)cpu->disread(cpu, address + 1) << 8;
+}

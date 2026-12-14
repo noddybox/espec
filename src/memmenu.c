@@ -225,7 +225,7 @@ static int Expand(void *client, const char *p, long *res)
 
 	if (ExprEval(p + 1, &n, Expand, client))
 	{
-	    *res = SPECDisPeek(cpu, n);
+	    *res = Z80ReadMemoryByte(cpu, n);
 	}
 	else
 	{
@@ -238,8 +238,7 @@ static int Expand(void *client, const char *p, long *res)
 
 	if (ExprEval(p + 1, &n, Expand, client))
 	{
-	    *res=(Z80Word)SPECDisPeek(cpu, n)|
-		 (Z80Word)SPECDisPeek(cpu, n+1)<<8;
+	    *res = Z80ReadMemoryWord(cpu, n);
 	}
 	else
 	{
@@ -535,7 +534,7 @@ static void DoDisassem(Z80 *z80, const Z80State *s)
 		{
 		    Z80Byte b;
 
-		    b=SPECDisPeek(z80,curr);
+		    b = Z80ReadMemoryByte(z80, curr);
 
 		    GFXPrint(40+n*24,y,WHITE,"%2.2x",(int)b);
 
@@ -771,7 +770,7 @@ static void DoDisassem(Z80 *z80, const Z80State *s)
 			{
 			    while(len--)
 			    {
-			    	fputc(SPECDisPeek(z80, start++), fp);
+			    	fputc(Z80ReadMemoryByte(z80, start++), fp);
 			    }
 
 			    fclose(fp);
@@ -991,15 +990,14 @@ static void DisplayMemStack(Z80 *cpu, int x, int y, const char *name,
 	if (as_byte)
 	{
 	    GFXPrintPaper(x + 32, y + f * 8 + 12, WHITE, paper, " %2.2x", 
-				(unsigned)SPECDisPeek(cpu, start));
+				(unsigned)Z80ReadMemoryByte(cpu, start));
 
 	    start++;
 	}
 	else
 	{
 	    GFXPrintPaper(x + 32, y + f * 8 + 12, WHITE, paper, " %4.4x", 
-				(unsigned)SPECDisPeek(cpu, start) |
-				 (unsigned)SPECDisPeek(cpu, start + 1) << 8);
+				(unsigned)Z80ReadMemoryWord(cpu, start));
 
 	    start += 2;
 	}
@@ -2028,7 +2026,7 @@ int MemoryMenu(Z80 *z80)
 
 	for(int f = 0; f < RAMSTART; f++)
 	{
-	    trace_mem[f] = SPECDisPeek(z80, f);
+	    trace_mem[f] = Z80ReadMemoryByte(z80, f);
 	}
     }
 

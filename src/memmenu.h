@@ -35,12 +35,8 @@
 int		MemoryMenu(Z80 *z80);
 
 
-/* Display the state of the SPEC at the bottom of the screen
-*/
-void		DisplayState(Z80 *z80);
-
-
-/* Non-NULL (the breakpoint hit) if a breakpoint has been hit
+/* Non-NULL (the breakpoint hit) if a breakpoint has been hit.  It is reset
+   on read.
 */
 const char	*Break(void);
 

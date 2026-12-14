@@ -2149,15 +2149,6 @@ int MemoryMenu(Z80 *z80)
 }
 
 
-void DisplayState(Z80 *z80)
-{
-    Z80State s;
-
-    Z80GetState(z80,&s);
-    DisplayZ80State(&s,GFX_HEIGHT/2,RED);
-}
-
-
 const char *Break(void)
 {
     const char *ret;

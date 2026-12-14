@@ -938,12 +938,24 @@ static void HandleMouseMove(int x, int y, int dx, int dy)
 }
 
 
-static void SnapSet(Z80HardwareSetting setting, long value)
+static void SnapSet(Z80 *z80, Z80HardwareSetting setting, Z80Val value)
 {
     switch(setting)
     {
     	case SNAP_Z80_SET_BORDER:
 	    border = value;
+	    break;
+
+	case SNAP_Z80_SET_CYCLES:
+	    Z80ResetCycles(z80, value);
+	    Z80SetTimer(z80, SCANLINE_TIMER, value % SCAN_CYCLES);
+	    scanline = (value % FRAME_CYCLES) / SCAN_CYCLES;
+
+	    if (scanline >= TOTL)
+	    {
+		scanline = TOTL - 1;
+	    }
+
 	    break;
 
 	default:

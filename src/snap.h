@@ -58,10 +58,11 @@ typedef struct
 
 typedef enum
 {
-    SNAP_Z80_SET_BORDER
+    SNAP_Z80_SET_BORDER,
+    SNAP_Z80_SET_CYCLES
 } Z80HardwareSetting;
 
-typedef void	(*SNAP_Set)(Z80HardwareSetting setting, long val);
+typedef void	(*SNAP_Set)(Z80 *cpu, Z80HardwareSetting setting, Z80Val val);
 
 
 /* ---------------------------------------- TAP FILE INTERFACES

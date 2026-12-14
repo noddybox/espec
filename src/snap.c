@@ -339,6 +339,7 @@ const char *SNAPZ80Load(const char *path, Z80 *z80,
     int v23 = FALSE;
     long mem_start;
     long file_length;
+    Z80Val cycles;
 
     Z80GetState(z80, &state);
 
@@ -370,6 +371,7 @@ const char *SNAPZ80Load(const char *path, Z80 *z80,
     state.IFF1 = GetByteAt(fp, 27);
     state.IFF2 = GetByteAt(fp, 28);
     state.IM = GetByteAt(fp, 29) & 0x03;
+    state.I = GetByteAt(fp, 10);
 
     flags = GetByteAt(fp, 12);
 
@@ -388,6 +390,13 @@ const char *SNAPZ80Load(const char *path, Z80 *z80,
 
 	state.PC = GetLSBWordAt(fp, 32);
 	mem_start += GetLSBWordAt(fp, 30) + 2;
+
+	cycles = GetLSBWordAt(fp, 55);
+	cycles |= ((Z80Val)GetByteAt(fp, 57)) << 16;
+    }
+    else
+    {
+    	cycles = 0;
     }
 
     fseek(fp, mem_start, SEEK_SET);
@@ -498,9 +507,11 @@ const char *SNAPZ80Load(const char *path, Z80 *z80,
 
     fclose(fp);
 
-    setting(SNAP_Z80_SET_BORDER, (flags >> 1) | 7);
-
+    Z80Reset(z80);
     Z80SetState(z80, &state);
+
+    setting(z80, SNAP_Z80_SET_BORDER, (flags >> 1) & 7);
+    setting(z80, SNAP_Z80_SET_CYCLES, cycles);
 
     return NULL;
 }

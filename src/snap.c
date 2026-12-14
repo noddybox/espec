@@ -507,11 +507,10 @@ const char *SNAPZ80Load(const char *path, Z80 *z80,
 
     fclose(fp);
 
-    Z80Reset(z80);
-    Z80SetState(z80, &state);
-
     setting(z80, SNAP_Z80_SET_BORDER, (flags >> 1) & 7);
     setting(z80, SNAP_Z80_SET_CYCLES, cycles);
+
+    Z80SetState(z80, &state);
 
     return NULL;
 }

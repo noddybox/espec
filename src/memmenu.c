@@ -1074,13 +1074,16 @@ static long TraceStepCount(FILE *fp)
 }
 
 
-static void LoadStep(FILE *fp, long step, Trace *t)
+static int LoadStep(FILE *fp, long step, Trace *t)
 {
     rewind(fp);
 
     do
     {
-	fread(t, sizeof *t, 1, fp);
+	if (fread(t, sizeof *t, 1, fp) != 1)
+	{
+	    return FALSE;
+	}
 
     	if (t->raw_mem)
 	{
@@ -1103,6 +1106,8 @@ static void LoadStep(FILE *fp, long step, Trace *t)
     } while(step--);
 
     rewind(fp);
+
+    return TRUE;
 }
 
 static void PlaybackViewer(const Z80State *s)
@@ -1288,6 +1293,65 @@ static void PlaybackViewer(const Z80State *s)
     }
 }
 
+static void PlaybackSearch(FILE *fp, long *pos, long max)
+{
+    Trace t;
+    const char *expr;
+    long l;
+    long current = *pos;
+    int scale = max / GFX_WIDTH;
+
+    if (scale < 1)
+    {
+    	scale = 1;
+    }
+
+    expr = GUIInputString("Expression?","");
+
+    if (!expr || !*expr)
+    {
+    	return;
+    }
+
+    GFXRect(0, GFX_HEIGHT - 10, GFX_WIDTH, 10, BLACK, TRUE);
+
+    while(LoadStep(fp, current, &t))
+    {
+	SDL_Event *key;
+
+	key = GFXGetKey();
+
+	if (key && key->key.state != SDL_PRESSED &&
+		key->key.keysym.sym == SDLK_ESCAPE)
+	{
+	    return;
+	}
+
+	GFXRect(0, GFX_HEIGHT - 10, current / scale, 10, GREEN, TRUE);
+	GFXEndFrame(FALSE);
+
+    	Z80SetState(trace_cpu, &t.s);
+
+	if (ExprEval(expr, &l, Expand, trace_cpu))
+	{
+	    if (l == 1)
+	    {
+	    	*pos = current;
+		return;
+	    }
+	}
+	else
+	{
+	    GUIMessage(eMessageBox,"INVALID EXPRESSION","%s",ExprError());
+	    return;
+	}
+
+	current++;
+    }
+
+    GUIMessage(eMessageBox, "NOTICE","Expression not found");
+}
+
 
 static void PlaybackTrace(Z80 *z80)
 {
@@ -1415,7 +1479,7 @@ static void PlaybackTrace(Z80 *z80)
 			(eMessageBox,"PLAYBACK HELP","%s",
 			   "ESC       - Exit                     \n"
 			   "Enter     - Step number              \n"
-			   "P         - Search for PC            \n"
+			   "E         - Search for expression    \n"
 			   "R         - Change register display  \n"
 			   "M         - Memory viewer            \n"
 			   "Up        - Prev step                \n"
@@ -1473,44 +1537,8 @@ static void PlaybackTrace(Z80 *z80)
 		case '\n':
 		    break;
 
-		case 'P':
-		    if (EnterAddress("PC to search for?",z80,&pc,FALSE))
-		    {
-			int found = FALSE;
-
-			pos = 0;
-			rewind(fp);
-
-			while(!found && fread(&t, sizeof t, 1, fp) == 1)
-			{
-			    if (t.s.PC == pc)
-			    {
-				found = TRUE;
-			    }
-			    else
-			    {
-				if (t.raw_mem)
-				{
-				    fseek(fp, sizeof(MemImage), SEEK_CUR);
-				}
-				else if (t.change_count)
-				{
-				    fseek(fp, sizeof(MemChange) *
-				    			t.change_count,
-					  SEEK_CUR);
-				}
-
-				pos++;
-			    }
-			}
-
-			if (!found)
-			{
-			    GUIMessage(eMessageBox,
-			    		"NOTICE","Address not found");
-			    pos = prev_pos;
-			}
-		    }
+		case 'E':
+		    PlaybackSearch(fp, &pos, max_pos);
 		    break;
 
 		case 'R':

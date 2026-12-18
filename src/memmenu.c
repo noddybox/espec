@@ -1110,6 +1110,7 @@ static int LoadStep(FILE *fp, long step, Trace *t)
     return TRUE;
 }
 
+
 static void PlaybackViewer(const Z80State *s)
 {
     static int hexmode = FALSE;
@@ -1292,6 +1293,7 @@ static void PlaybackViewer(const Z80State *s)
 	}
     }
 }
+
 
 static void PlaybackSearch(FILE *fp, long *pos, long max)
 {
@@ -2019,17 +2021,17 @@ static void DoLoadZ80Snapshot(Z80 *z80)
 }
 
 
-Z80Byte TraceReadMemory(Z80 *cpu, Z80Word address)
+static Z80Byte TraceReadMemory(Z80 *cpu, Z80Word address)
 {
     return trace_mem[address];
 }
 
-Z80Byte TraceDummyRead(Z80 *cpu, Z80Word address)
+static Z80Byte TraceDummyRead(Z80 *cpu, Z80Word address)
 {
     return 0;
 }
 
-void TraceDummyWrite(Z80 *cpu, Z80Word address, Z80Byte value)
+static void TraceDummyWrite(Z80 *cpu, Z80Word address, Z80Byte value)
 {
 }
 

@@ -44,7 +44,7 @@
 
 /* ---------------------------------------- MACROS
 */
-#define ESPEC_VERSION "V1.5"
+#define ESPEC_VERSION "V1.6-dev"
 
 /* ---------------------------------------- STATICS
 */

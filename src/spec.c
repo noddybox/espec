@@ -40,9 +40,6 @@
 #include "file.h"
 #include "util.h"
 
-#define HIBYTE(w)	((w)>>8)
-#define LOBYTE(w)	((w)&0xff)
-
 #define SETBIT(v,b)	(v)|=(1<<(b))
 #define CLRBIT(v,b)	(v)&=~(1<<(b))
 
@@ -542,21 +539,21 @@ static int EDCallback(Z80 *z80, Z80Val data)
 
 	    if (!TAPEFile(TAP_OUT))
 	    {
-		state.AF|=eZ80_Carry;
+		state.AF.b.lo|=eZ80_Carry;
 	    }
 	    else
 	    {
 	    	if (TAPSave(TAPEFile(TAP_OUT),
-			    HIBYTE(state.AF),
-			    &state.IX,
-			    &state.DE,
+			    state.AF.b.hi,
+			    &state.IX.w,
+			    &state.DE.w,
 			    SnapPeek))
 		{
-		    state.AF|=eZ80_Carry;
+		    state.AF.b.lo|=eZ80_Carry;
 		}
 		else
 		{
-		    state.AF&=~eZ80_Carry;
+		    state.AF.b.lo&=~eZ80_Carry;
 		}
 	    }
 
@@ -580,23 +577,23 @@ static int EDCallback(Z80 *z80, Z80Val data)
 
 	    if (!TAPEFile(TAP_IN))
 	    {
-		state.AF|=eZ80_Carry;
+		state.AF.b.lo|=eZ80_Carry;
 	    }
 	    else
 	    {
 	    	if (TAPLoad(TAPEFile(TAP_IN),
-			    HIBYTE(state.AF),
-			    &state.IX,
-			    &state.DE,
+			    state.AF.b.hi,
+			    &state.IX.w,
+			    &state.DE.w,
 			    SnapPoke))
 		{
-		    state.AF|=eZ80_Carry;
-		    state.BC=0xb001;
+		    state.AF.b.lo|=eZ80_Carry;
+		    state.BC.w=0xb001;
 		}
 		else
 		{
-		    state.AF&=~eZ80_Carry;
-		    state.BC=0xff01;
+		    state.AF.b.lo&=~eZ80_Carry;
+		    state.BC.w=0xff01;
 		}
 	    }
 

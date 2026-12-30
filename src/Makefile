@@ -19,7 +19,7 @@
 # -------------------------------------------------------------------------
 # 
 
-CFLAGS	=	-g `sdl2-config --cflags` -Igfx-bitmap -DENABLE_DISASSEM
+CFLAGS	=	-g `sdl2-config --cflags` -Igfx-bitmap -Iz80
 
 
 TARGET	=	espec
@@ -40,10 +40,7 @@ SOURCE	=	main.c		\
 		expr.c		\
 		joystick.c	\
 		mouse.c		\
-		file.c		\
-		z80.c		\
-		z80_decode.c	\
-		z80_dis.c
+		file.c
 
 OBJECTS	=	main.o		\
 		spec.o		\
@@ -62,10 +59,8 @@ OBJECTS	=	main.o		\
 		joystick.o	\
 		mouse.o		\
 		file.o		\
-		z80.o		\
-		z80_decode.o	\
-		z80_dis.o	\
-		gfx-bitmap.o
+		gfx-bitmap.o	\
+		z80.o
 
 LIBS	=	`sdl2-config --libs`
 
@@ -86,5 +81,8 @@ clean:
 
 gfx-bitmap.o: gfx-bitmap/gfx-bitmap.c gfx-bitmap/gfx-bitmap.h
 	$(CC) -c -o gfx-bitmap.o gfx-bitmap/gfx-bitmap.c
+
+z80.o: z80/z80.c z80/z80.h
+	$(CC) -c -o z80.o z80/z80.c
 
 include depend.mak

@@ -33,6 +33,7 @@
 #include "gfx.h"
 #include "gui.h"
 #include "util.h"
+#include "exit.h"
 #include "expr.h"
 #include "file.h"
 #include "config.h"
@@ -44,9 +45,6 @@
 #define RED		GFXRGB(255,100,100)
 #define GREEN		GFXRGB(100,255,100)
 #define BLUE		GFXRGB(100,100,255)
-
-#define HI(w)		(((w)&0xff00)>>8)
-#define LO(w)		((w)&0xff)
 
 #define MAX_MEM_CHANGE	1024
 #define RAMSTART	0x4000
@@ -152,61 +150,61 @@ static int Expand(void *client, const char *p, long *res)
     Z80GetState(cpu, &state);
 
     if (StrEq(p,"AF"))
-    	*res=state.AF;
+    	*res=state.AF.w;
     else if (StrEq(p,"BC"))
-    	*res=state.BC;
+    	*res=state.BC.w;
     else if (StrEq(p,"DE"))
-    	*res=state.DE;
+    	*res=state.DE.w;
     else if (StrEq(p,"HL"))
-    	*res=state.HL;
+    	*res=state.HL.w;
     else if (StrEq(p,"IX"))
-    	*res=state.IX;
+    	*res=state.IX.w;
     else if (StrEq(p,"IY"))
-    	*res=state.IY;
+    	*res=state.IY.w;
     else if (StrEq(p,"SP"))
     	*res=state.SP;
     else if (StrEq(p,"PC"))
     	*res=state.PC;
     else if (StrEq(p,"A"))
-    	*res=HI(state.AF);
+    	*res=state.AF.b.hi;
     else if (StrEq(p,"F"))
-    	*res=LO(state.AF);
+    	*res=state.AF.b.lo;
     else if (StrEq(p,"B"))
-    	*res=HI(state.BC);
+    	*res=state.BC.b.hi;
     else if (StrEq(p,"C"))
-    	*res=LO(state.BC);
+    	*res=state.BC.b.lo;
     else if (StrEq(p,"D"))
-    	*res=HI(state.DE);
+    	*res=state.DE.b.hi;
     else if (StrEq(p,"E"))
-    	*res=LO(state.DE);
+    	*res=state.DE.b.lo;
     else if (StrEq(p,"H"))
-    	*res=HI(state.HL);
+    	*res=state.HL.b.hi;
     else if (StrEq(p,"L"))
-    	*res=LO(state.HL);
+    	*res=state.HL.b.lo;
     else if (StrEq(p,"AF_"))
-    	*res=state.AF_;
+    	*res=state.AF_.w;
     else if (StrEq(p,"BC_"))
-    	*res=state.BC_;
+    	*res=state.BC_.w;
     else if (StrEq(p,"DE_"))
-    	*res=state.DE_;
+    	*res=state.DE_.w;
     else if (StrEq(p,"HL_"))
-    	*res=state.HL_;
+    	*res=state.HL_.w;
     else if (StrEq(p,"A_"))
-    	*res=HI(state.AF_);
+    	*res=state.AF_.b.hi;
     else if (StrEq(p,"F_"))
-    	*res=LO(state.AF_);
+    	*res=state.AF_.b.lo;
     else if (StrEq(p,"B_"))
-    	*res=HI(state.BC_);
+    	*res=state.BC_.b.hi;
     else if (StrEq(p,"C_"))
-    	*res=LO(state.BC_);
+    	*res=state.BC_.b.lo;
     else if (StrEq(p,"D_"))
-    	*res=HI(state.DE_);
+    	*res=state.DE_.b.hi;
     else if (StrEq(p,"E_"))
-    	*res=LO(state.DE_);
+    	*res=state.DE_.b.lo;
     else if (StrEq(p,"H_"))
-    	*res=HI(state.HL_);
+    	*res=state.HL_.b.hi;
     else if (StrEq(p,"L_"))
-	*res=LO(state.HL_);
+	*res=state.HL_.b.lo;
     else if (StrEq(p,"IM"))
 	*res=state.IM;
     else if (StrEq(p,"R"))
@@ -418,19 +416,19 @@ void DisplayZ80State(Z80State *s, int y, Uint32 col)
 {
     GFXPrintPaper(0,y,col,BLACK,
 		  "PC=%4.4x  A=%2.2x     F=%s",
-		  s->PC,s->AF>>8,FlagString(s->AF&0xff));
+		  s->PC,s->AF.b.hi,FlagString(s->AF.b.lo));
     y+=8;
     GFXPrintPaper(0,y,col,BLACK,
     		  "BC=%4.4x  DE=%4.4x  HL=%4.4x",
-		  s->BC,s->DE,s->HL);
+		  s->BC.w,s->DE.w,s->HL.w);
     y+=8;
     GFXPrintPaper(0,y,col,BLACK,
     		  "IX=%4.4x  IY=%4.4x  SP=%4.4x",
-		  s->IX,s->IY,s->SP);
+		  s->IX.w,s->IY.w,s->SP);
     y+=8;
     GFXPrintPaper(0,y,col,BLACK,
     		  "AF'=%4.4x BC'=%4.4x DE'=%4.4x HL'=%4.4x",
-		  s->AF_,s->BC_,s->DE_,s->HL_);
+		  s->AF_.w,s->BC_.w,s->DE_.w,s->HL_.w);
     y+=8;
     GFXPrintPaper(0,y,col,BLACK,
     		  "I=%2.2x     IM=%2.2x    R=%2.2x",
@@ -552,7 +550,7 @@ static void DoDisassem(Z80 *z80, const Z80State *s)
 	    }
 	    else
 	    {
-		strcpy(s,Z80Disassemble(z80,&curr));
+		strcpy(s,Z80Disassemble(z80,&curr,FALSE));
 
 		p=strtok(s,";");
 		GFXPrint(40,y,WHITE,"%s",p);
@@ -813,7 +811,7 @@ static void DoDisassemFile(Z80 *z80, const Z80State *s)
 	{
 	    Z80Word orig=start;
 
-	    fprintf(fp,"%4.4x: %s\n",orig,Z80Disassemble(z80,&start));
+	    fprintf(fp,"%4.4x: %s\n",orig,Z80Disassemble(z80,&start,FALSE));
 	    prev=len;
 	    len-=(start-orig);
 	}
@@ -1167,7 +1165,7 @@ static void PlaybackViewer(const Z80State *s)
 	    }
 	    else
 	    {
-		strcpy(s, Z80Disassemble(trace_cpu, &curr));
+		strcpy(s, Z80Disassemble(trace_cpu, &curr, FALSE));
 
 		p=strtok(s, ";");
 		GFXPrint(40, y, WHITE, "%s", p);
@@ -1420,7 +1418,7 @@ static void PlaybackTrace(Z80 *z80)
 
 	    GFXPrintPaper(0,y,GREEN,paper,"%4.4x ",t.s.PC);
 
-	    strcpy(str,Z80Disassemble(trace_cpu,&t.s.PC));
+	    strcpy(str,Z80Disassemble(trace_cpu,&t.s.PC,FALSE));
 	    p=strtok(str,";");
 	    GFXPrintPaper(40,y,WHITE,paper,"%s",str);
 	}
@@ -1431,35 +1429,35 @@ static void PlaybackTrace(Z80 *z80)
 			    t.s.SP, FALSE);
 
 	DisplayMemStackBare(trace_mem, 100, 204, "MEM (HL)",
-			    t.s.HL - stack_display_size,
+			    t.s.HL.w - stack_display_size,
 			    stack_display_size * 2 + 1,
-			    t.s.HL, TRUE);
+			    t.s.HL.w, TRUE);
 
 	switch(regdisp)
 	{
 	    case 0:
 		DisplayMemStackBare(trace_mem, 200, 204, "MEM (DE)",
-				    t.s.DE - stack_display_size,
+				    t.s.DE.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    t.s.DE, TRUE);
+				    t.s.DE.w, TRUE);
 		break;
 	    case 1:
 		DisplayMemStackBare(trace_mem, 200, 204, "MEM (IX)",
-				    t.s.IX - stack_display_size,
+				    t.s.IX.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    t.s.IX, TRUE);
+				    t.s.IX.w, TRUE);
 		break;
 	    case 2:
 		DisplayMemStackBare(trace_mem, 200, 204, "MEM (IY)",
-				    t.s.IY - stack_display_size,
+				    t.s.IY.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    t.s.IY, TRUE);
+				    t.s.IY.w, TRUE);
 		break;
 	    case 3:
 		DisplayMemStackBare(trace_mem, 200, 204, "MEM (BC)",
-				    t.s.BC - stack_display_size,
+				    t.s.BC.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    t.s.BC, TRUE);
+				    t.s.BC.w, TRUE);
 		break;
 	}
 
@@ -1691,35 +1689,35 @@ static void DoMonitor(Z80 *z80)
 				s.SP, FALSE);
 
 	    DisplayMemStack(z80, 100, 192, "MEM (HL)",
-			    s.HL - stack_display_size,
+			    s.HL.w - stack_display_size,
 			    stack_display_size * 2 + 1,
-			    s.HL, TRUE);
+			    s.HL.w, TRUE);
 
 	    switch(regdisp)
 	    {
 	    	case 0:
 		    DisplayMemStack(z80, 200, 192, "MEM (DE)",
-				    s.DE - stack_display_size,
+				    s.DE.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    s.DE, TRUE);
+				    s.DE.w, TRUE);
 		    break;
 	    	case 1:
 		    DisplayMemStack(z80, 200, 192, "MEM (IX)",
-				    s.IX - stack_display_size,
+				    s.IX.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    s.IX, TRUE);
+				    s.IX.w, TRUE);
 		    break;
 	    	case 2:
 		    DisplayMemStack(z80, 200, 192, "MEM (IY)",
-				    s.IY - stack_display_size,
+				    s.IY.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    s.IY, TRUE);
+				    s.IY.w, TRUE);
 		    break;
 	    	case 3:
 		    DisplayMemStack(z80, 200, 192, "MEM (BC)",
-				    s.BC - stack_display_size,
+				    s.BC.w - stack_display_size,
 				    stack_display_size * 2 + 1,
-				    s.BC, TRUE);
+				    s.BC.w, TRUE);
 		    break;
 	    }
 
@@ -1739,7 +1737,7 @@ static void DoMonitor(Z80 *z80)
 
 		GFXPrintPaper(0,y,GREEN,paper,"%4.4x ",s.PC);
 
-		strcpy(str,Z80Disassemble(z80,&s.PC));
+		strcpy(str,Z80Disassemble(z80,&s.PC,FALSE));
 		p=strtok(str,";");
 		GFXPrintPaper(40,y,WHITE,paper,"%s",str);
 	    }
@@ -2035,6 +2033,11 @@ static void TraceDummyWrite(Z80 *cpu, Z80Word address, Z80Byte value)
 {
 }
 
+static void TraceExit(const char *p)
+{
+    Exit("%s\n", p);
+}
+
 
 /* ---------------------------------------- EXPORTED INTERFACES
 */
@@ -2052,7 +2055,8 @@ int MemoryMenu(Z80 *z80)
 			    TraceDummyWrite,
 			    TraceDummyRead,
 			    TraceDummyWrite,
-			    TraceReadMemory);
+			    TraceReadMemory,
+			    TraceExit);
 
 	for(int f = 0; f < RAMSTART; f++)
 	{

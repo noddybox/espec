@@ -1,3 +1,6 @@
 [submodule "src/gfx-bitmap"]
 	path = src/gfx-bitmap
 	url = git@github.com:noddybox/gfx-bitmap.git
+[submodule "src/z80"]
+	path = src/z80
+	url = git@github.com:noddybox/z80.git

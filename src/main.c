@@ -324,6 +324,13 @@ static void ConfigureDevices(void)
 }
 
 
+static void Z80ExitFunc(const char *p)
+{
+    fprintf(stderr, "error: %s\n", p);
+    exit(EXIT_FAILURE);
+}
+
+
 /* ---------------------------------------- MAIN
 */
 int main(int argc, char *argv[])
@@ -337,7 +344,12 @@ int main(int argc, char *argv[])
 
     ConfigRead();
 
-    z80=Z80Init(SPECPeek,SPECPoke,SPECReadPort,SPECWritePort,SPECDisPeek);
+    z80=Z80Init(SPECPeek,
+    		SPECPoke,
+		SPECReadPort,
+		SPECWritePort,
+		SPECDisPeek,
+		Z80ExitFunc);
 
     Z80SetLabels(z80,SPECGetLabel());
 

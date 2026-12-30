@@ -357,17 +357,17 @@ const char *SNAPZ80Load(const char *path, Z80 *z80,
     state.PC = GetLSBWordAt(fp, 6);
     v23 = state.PC == 0;
 
-    state.AF = GetByteAt(fp, 0) << 8 | GetByteAt(fp, 1);
-    state.BC = GetLSBWordAt(fp, 2);
-    state.DE = GetLSBWordAt(fp, 13);
-    state.HL = GetLSBWordAt(fp, 4);
+    state.AF.w = GetByteAt(fp, 0) << 8 | GetByteAt(fp, 1);
+    state.BC.w = GetLSBWordAt(fp, 2);
+    state.DE.w = GetLSBWordAt(fp, 13);
+    state.HL.w = GetLSBWordAt(fp, 4);
     state.SP = GetLSBWordAt(fp, 8);
-    state.AF_ = GetByteAt(fp, 21) << 8 | GetByteAt(fp, 22);
-    state.BC_ = GetLSBWordAt(fp, 15);
-    state.DE_ = GetLSBWordAt(fp, 17);
-    state.HL_ = GetLSBWordAt(fp, 19);
-    state.IY = GetLSBWordAt(fp, 23);
-    state.IX = GetLSBWordAt(fp, 25);
+    state.AF_.w = GetByteAt(fp, 21) << 8 | GetByteAt(fp, 22);
+    state.BC_.w = GetLSBWordAt(fp, 15);
+    state.DE_.w = GetLSBWordAt(fp, 17);
+    state.HL_.w = GetLSBWordAt(fp, 19);
+    state.IY.w = GetLSBWordAt(fp, 23);
+    state.IX.w = GetLSBWordAt(fp, 25);
     state.IFF1 = GetByteAt(fp, 27);
     state.IFF2 = GetByteAt(fp, 28);
     state.IM = GetByteAt(fp, 29) & 0x03;

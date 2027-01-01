@@ -463,7 +463,7 @@ int main(int argc, char *argv[])
 				   "F9  - View ZX Printer output      \n"
 				   "F10 - Set volume                  \n"
 				   "F11 - Memory Menu                 \n"
-				   "F12 - Load Z80 snapshot file      ");
+				   "F12 - Load Z80/DSK file           ");
 		    break;
 
 		case SDLK_F2:
@@ -546,7 +546,16 @@ int main(int argc, char *argv[])
 						   SConfig(CONF_SNAPDIR),
 					  path, "z80;dsk"))
 		    {
-		    	loaded = SPECLoadZ80(z80, path);
+			if (CheckExtension(path, "z80"))
+			{
+			    loaded = SPECLoadZ80(z80, path);
+			}
+			else if (CheckExtension(path, "dsk"))
+			{
+			    GUIMessage(eMessageBox, "ERROR",
+			    		"DSK files not yet done");
+			    loaded = TRUE;
+			}
 		    }
 		    break;
 		}

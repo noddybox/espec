@@ -42,7 +42,7 @@ int AUDIOInit(int frequency)
     SDL_AudioSpec spec = {0};
 
     spec.freq = frequency;
-    spec.format = AUDIO_S8;
+    spec.format = AUDIO_F32SYS;
     spec.channels = 1;
     spec.samples = 4096;
 
@@ -56,10 +56,10 @@ int AUDIOInit(int frequency)
     return device != 0;
 }
 
-void AUDIOQueue(Sint8 *buffer, size_t len)
+void AUDIOQueue(const float *buffer, size_t len)
 {
     if (device != 0)
     {
-	SDL_QueueAudio(device, buffer, len);
+	SDL_QueueAudio(device, buffer, len * sizeof *buffer);
     }
 }

@@ -613,13 +613,19 @@ static void CheckSound(Z80 *z80)
 {
     if (Z80GetTimer(z80, AUDIO_TIMER) > AUDIO_CYCLES)
     {
-	static Sint8 *sample;
+	static float *sample;
 	SoundRecord *current = sound.head;
 	int offset = 0;
 
-	sample = Malloc(audio_sample_sz);
+	if (!sample)
+	{
+	    sample = Malloc(sizeof *sample * audio_sample_sz);
+	}
 
-	memset(sample, 0, audio_sample_sz);
+	for(int f = 0; f < audio_sample_sz; f++)
+	{
+	    sample[f] = 0.0f;
+	}
 
 	if (current)
 	{
@@ -628,7 +634,7 @@ static void CheckSound(Z80 *z80)
 
 	    for(f = 0; f < first_offset; f++)
 	    {
-		sample[f] = sound.last_level;
+		sample[f] = sound.last_level * (1.0f / 64.0f);
 	    }
 
 	    while(current)
@@ -646,7 +652,7 @@ static void CheckSound(Z80 *z80)
 
 		for(f = offset; f < next_offset; f++)
 		{
-		    sample[f] = current->level;
+		    sample[f] = current->level * (1.0f / 64.0f);
 		}
 
 		offset = next_offset;
@@ -660,7 +666,6 @@ static void CheckSound(Z80 *z80)
 	ClearSoundRecord();
 
 	Z80SetTimer(z80, AUDIO_TIMER, 0);
-	free(sample);
     }
 }
 

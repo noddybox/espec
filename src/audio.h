@@ -40,11 +40,10 @@
 int		AUDIOInit(int frequency);
 
 
-/* Add the passed buffer to the sound queue.  It is a signed 8-bit mono
-   sample which will be converted as appropriate by the audio interface.
-   Well turns out SDL does that for you.
+/* Add the passed buffer to the sound queue.  len is the number of floats, not
+   the size in memory of the buffer.
 */
-void		AUDIOQueue(Sint8 *buffer, size_t len);
+void		AUDIOQueue(const float *buffer, size_t len);
 
 
 #endif

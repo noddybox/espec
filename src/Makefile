@@ -40,7 +40,8 @@ SOURCE	=	main.c		\
 		expr.c		\
 		joystick.c	\
 		mouse.c		\
-		file.c
+		file.c		\
+		ay8912.c
 
 OBJECTS	=	main.o		\
 		spec.o		\
@@ -59,6 +60,7 @@ OBJECTS	=	main.o		\
 		joystick.o	\
 		mouse.o		\
 		file.o		\
+		ay8912.o	\
 		gfx-bitmap.o	\
 		z80.o
 

@@ -36,7 +36,7 @@ static char	config_path[MAX_PATH_BUFF];
 
 static char	rompath[MAX_PATH_BUFF]="./spec48.rom";
 static char	tapedir[MAX_PATH_BUFF]=".";
-static char	z80snapdir[MAX_PATH_BUFF]=".";
+static char	snapdir[MAX_PATH_BUFF]=".";
 static char	tracefile[MAX_PATH_BUFF]="./trace";
 static int	fullscreen=FALSE;
 static int	frames=50;
@@ -55,7 +55,7 @@ static const struct
 } config[]= {
 		{"rompath",		rompath,		FALSE},
 		{"tapedir",		tapedir,		FALSE},
-		{"z80dir",		z80snapdir,		FALSE},
+		{"snapdir",		snapdir,		FALSE},
 		{"trace_file",		tracefile,		FALSE},
 		{"fullscreen",		&fullscreen,		TRUE},
 		{"frames",		&frames,		TRUE},
@@ -104,7 +104,7 @@ static const struct
 {
     {CONF_ROMFILE,	rompath},
     {CONF_TAPEDIR,	tapedir},
-    {CONF_Z80_SNAPDIR,	z80snapdir},
+    {CONF_SNAPDIR,	snapdir},
     {CONF_TRACEFILE,	tracefile},
     {0,			NULL}
 };
@@ -134,7 +134,7 @@ static const struct
 {
     {CONF_ROMFILE,		"Path to ROM image"},
     {CONF_TAPEDIR,		"Initial tape directory"},
-    {CONF_Z80_SNAPDIR,		"Initial Z80 snapshot directory"},
+    {CONF_SNAPDIR,		"Initial snapshot (Z80/DSK) directory"},
     {0,				NULL}
 };
 
@@ -189,11 +189,12 @@ static void Parse(FILE *fp)
 
 	if (l>0 && buff[0]!='#')
 	{
+	    char *save;
 	    char *t1=NULL;
 	    char *t2=NULL;
 
-	    t1=strtok(buff,"\t ");
-	    t2=strtok(NULL,"\t ");
+	    t1=strtok_r(buff,"\t ",&save);
+	    t2=strtok_r(NULL,"\t ",&save);
 
 	    if (t2)
 	    {

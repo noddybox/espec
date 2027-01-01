@@ -157,20 +157,35 @@ static void Centre(const char *p, int y, Uint32 col)
 
 static void Box(const char *title, int x, int y, int width, int height)
 {
-    GFXRect(x+1,y+1,
-	    width-2,height-2,
-	    BLACK,TRUE);
+    char title_display[80];
 
-    GFXRect(x+1,y+1,
-	    width-2,11,
-	    LOGREY,TRUE);
+    GFXRect(x+1, y+1,
+	    width-2, height-2,
+	    BLACK, TRUE);
 
-    GFXRect(x,y,
-	    width,height,
-	    GREY,FALSE);
+    GFXRect(x+1, y+1,
+	    width-2, 11,
+	    LOGREY, TRUE);
 
-    Centre(title,y+2,GREEN);
-    GFXHLine(x,x+width-1,y+11,GREY);
+    GFXRect(x, y,
+	    width, height,
+	    GREY, FALSE);
+
+    if (strlen(title) * 8 > (width - 2))
+    {
+    	const int max = ((width - 2) / 8) - 3;
+	const char *p;
+
+	p = title + strlen(title) - max;
+	snprintf(title_display, sizeof title_display, "...%s", p);
+    }
+    else
+    {
+    	strcpy(title_display, title);
+    }
+
+    Centre(title_display, y+2, GREEN);
+    GFXHLine(x, x+width-1, y+11, GREY);
 }
 
 
@@ -476,6 +491,25 @@ static int CmpFile(const void *va,const void *vb)
 }
 
 
+static int IsInExtensionList(char *extensions[], int num, const char *path)
+{
+    if (num == 0)
+    {
+    	return TRUE;
+    }
+
+    for(int f = 0; f < num; f++)
+    {
+	if (CheckExtension(path, extensions[f]))
+	{
+	    return TRUE;
+	}
+    }
+
+    return FALSE;
+}
+
+
 /* ---------------------------------------- EXPORTED INTERFACES
 */
 void GUIInit(void)
@@ -487,6 +521,7 @@ void GUIInit(void)
 int GUIMessage(GUIBoxType type, const char *title, const char *format,...)
 {
     char buff[1025];
+    char *save;
     va_list va;
     char *p;
     int no;
@@ -518,7 +553,7 @@ int GUIMessage(GUIBoxType type, const char *title, const char *format,...)
 
     width=16;
 
-    line[0]=strtok(buff,"\n");
+    line[0]=strtok_r(buff,"\n",&save);
     Trim(line[0],38);
 
     if (strlen(line[0])>width)
@@ -526,7 +561,7 @@ int GUIMessage(GUIBoxType type, const char *title, const char *format,...)
 
     for(f=1;f<no;f++)
     {
-    	line[f]=strtok(NULL,"\n");
+    	line[f]=strtok_r(NULL,"\n",&save);
 	Trim(line[f],38);
 
 	if (strlen(line[f])>width)
@@ -750,6 +785,9 @@ int GUIFileSelect(const char *prompt, int load,
     int ret=FALSE;
     char pwd[MAX_PATH_BUFF] = {0};
     char input[MAX_PATH_BUFF];
+    char *extension_copy = NULL;
+    char *extensions[10] = {0};
+    int num_extensions = 0;
     int state;
 
     if (IsDirectory(start_dir))
@@ -772,6 +810,22 @@ int GUIFileSelect(const char *prompt, int load,
     Realpath(pwd);
 
     state = GFXSetTextInput(TRUE);
+
+    if (extension)
+    {
+    	char *save;
+	char *ext;
+
+	extension_copy = StrCopy(extension);
+
+	ext = strtok_r(extension_copy, ";", &save);
+
+	while(ext)
+	{
+	    extensions[num_extensions++] = ext;
+	    ext = strtok_r(NULL, ";", &save);
+	}
+    }
 
     while(!done)
     {
@@ -812,7 +866,9 @@ int GUIFileSelect(const char *prompt, int load,
 		    no++;
 		}
 		else if (S_ISREG(sbuf.st_mode) && de->d_name[0]!='.' &&
-			    CheckExtension(de->d_name, extension))
+			    IsInExtensionList(extensions,
+					      num_extensions,
+					      de->d_name))
 		{
 		    strcpy(fe[no].name,de->d_name);
 		    fe[no].is_dir=FALSE;
@@ -899,6 +955,11 @@ int GUIFileSelect(const char *prompt, int load,
     }
 
     GFXSetTextInput(state);
+
+    if (extension_copy)
+    {
+    	free(extension_copy);
+    }
 
     return ret;
 }

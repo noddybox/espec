@@ -550,9 +550,11 @@ static void DoDisassem(Z80 *z80, const Z80State *s)
 	    }
 	    else
 	    {
+		char *save;
+
 		strcpy(s,Z80Disassemble(z80,&curr,FALSE));
 
-		p=strtok(s,";");
+		p=strtok_r(s,";",&save);
 		GFXPrint(40,y,WHITE,"%s",p);
 	    }
 
@@ -1165,9 +1167,11 @@ static void PlaybackViewer(const Z80State *s)
 	    }
 	    else
 	    {
+		char *save;
+
 		strcpy(s, Z80Disassemble(trace_cpu, &curr, FALSE));
 
-		p=strtok(s, ";");
+		p=strtok_r(s, ";", &save);
 		GFXPrint(40, y, WHITE, "%s", p);
 	    }
 
@@ -1404,6 +1408,7 @@ static void PlaybackTrace(Z80 *z80)
 
 	for(f=0;f<10;f++)
 	{
+	    char *save;
 	    char str[80];
 	    char *p;
 	    int paper;
@@ -1419,7 +1424,7 @@ static void PlaybackTrace(Z80 *z80)
 	    GFXPrintPaper(0,y,GREEN,paper,"%4.4x ",t.s.PC);
 
 	    strcpy(str,Z80Disassemble(trace_cpu,&t.s.PC,FALSE));
-	    p=strtok(str,";");
+	    p=strtok_r(str,";",&save);
 	    GFXPrintPaper(40,y,WHITE,paper,"%s",str);
 	}
 
@@ -1724,6 +1729,7 @@ static void DoMonitor(Z80 *z80)
 	    for(f=0;f<10;f++)
 	    {
 		char str[80];
+		char *save;
 		char *p;
 		int paper;
 		int y;
@@ -1738,7 +1744,7 @@ static void DoMonitor(Z80 *z80)
 		GFXPrintPaper(0,y,GREEN,paper,"%4.4x ",s.PC);
 
 		strcpy(str,Z80Disassemble(z80,&s.PC,FALSE));
-		p=strtok(str,";");
+		p=strtok_r(str,";",&save);
 		GFXPrintPaper(40,y,WHITE,paper,"%s",str);
 	    }
 
@@ -2011,7 +2017,7 @@ static void DoLoadZ80Snapshot(Z80 *z80)
     static char path[MAX_PATH_BUFF] = "";
 
     if (GUIFileSelect("SELECT Z80 TO LOAD", TRUE,
-			  path[0] ? path : SConfig(CONF_Z80_SNAPDIR),
+			  path[0] ? path : SConfig(CONF_SNAPDIR),
 			  path, "z80"))
     {
 	SPECLoadZ80(z80, path);

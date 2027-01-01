@@ -1,15 +1,22 @@
 # This file is read from $HOME/.espec
 
+# The model to emulate.  This is either "48" or "+3".  Defaults to 48.
+model			48
+
 # Path to the Spectrum 48K ROM.  Defaults to ./spec48.rom
 rompath			/path/to/spec48.rom
 
-# Path where TAP files are located for loading.  Defaults to the current
-# directory
+# Path to the Spectrum +3 ROM.  It is expected to be 64K big and is split into
+# it's 4 seperate ROMs by the emulator.  Defaults to ./plus3.rom
+rompathplus3		/path/to/plus.rom
+
+# Path where TAP files are located for loading and saving.  Defaults to the
+# current directory
 tapedir			/path/to/tap_files
 
-# Path where Z80 snap files are located for loading.  Defaults to the current
-# directory
-z80dir			/path/to/Z80_files
+# Path where snapshot (Z80 and DSK) files are located for loading.
+# Defaults to the current directory
+snapdir			/path/to/snapshots
 
 # 1 for fullscreen, 0 for windowed.  Defaults to windowed
 fullscreen		0

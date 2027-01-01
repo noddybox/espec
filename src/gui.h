@@ -132,7 +132,8 @@ void		GUIDisplayList(const char *title, int no,
    insensitive) will be listed.  Also the entered name with have that
    appended (with the same case as the passed extension) if it's not in the
    entered name.  The passed extension should not have a period,
-   e.g. "p", not ".p".
+   e.g. "p", not ".p".  Multiple file extensions can be seperated with a ';'.
+   A maximum of 10 extensions is allowed.
 */
 int		GUIFileSelect(const char *prompt,
 			      int load,

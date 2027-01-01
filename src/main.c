@@ -541,10 +541,10 @@ int main(int argc, char *argv[])
 		    int loaded = FALSE;
 
 		    while (!loaded && GUIFileSelect
-		    			("SELECT Z80 TO LOAD", TRUE,
+		    			("SELECT SNAPSHOT TO LOAD", TRUE,
 					  path[0] ? path :
-						   SConfig(CONF_Z80_SNAPDIR),
-					  path, "z80"))
+						   SConfig(CONF_SNAPDIR),
+					  path, "z80;dsk"))
 		    {
 		    	loaded = SPECLoadZ80(z80, path);
 		    }

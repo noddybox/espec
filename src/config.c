@@ -32,41 +32,65 @@
 
 /* ---------------------------------------- CONFIG
 */
-static char	config_path[MAX_PATH_BUFF];
+static char		config_path[MAX_PATH_BUFF];
 
-static char	rompath[MAX_PATH_BUFF]="./spec48.rom";
-static char	tapedir[MAX_PATH_BUFF]=".";
-static char	snapdir[MAX_PATH_BUFF]=".";
-static char	tracefile[MAX_PATH_BUFF]="./trace";
-static int	fullscreen=FALSE;
-static int	frames=50;
-static int	scale=1;
-static int	volume=0;
-static int	kempston_joystick=1;
-static int	fuller_joystick=1;
-static int	kempston_mouse=0;
-static int	zx_printer=0;
+static char		rompath[MAX_PATH_BUFF] = "./spec48.rom";
+static char		tapedir[MAX_PATH_BUFF] = ".";
+static char		snapdir[MAX_PATH_BUFF] = ".";
+static char		tracefile[MAX_PATH_BUFF] = "./trace";
+static int		fullscreen = FALSE;
+static int		frames = 50;
+static int		scale = 1;
+static int		volume = 0;
+static int		kempston_joystick = 1;
+static int		fuller_joystick = 1;
+static int		kempston_mouse = 0;
+static int		zx_printer = 0;
+static ModelEnum	model = e48;
+
+typedef enum
+{
+    Int,
+    String,
+    Enum
+} ConfigType;
+
+typedef struct
+{
+    const char	*str;
+    int		value;
+} EnumLookup;
+
+static EnumLookup model_lookup[] =
+{
+    "48",	e48,
+    "+3",	ePlus3,
+    NULL,	0
+};
 
 static const struct
 {
     const char	*name;
     void	*var;
-    int		is_int;
-} config[]= {
-		{"rompath",		rompath,		FALSE},
-		{"tapedir",		tapedir,		FALSE},
-		{"snapdir",		snapdir,		FALSE},
-		{"trace_file",		tracefile,		FALSE},
-		{"fullscreen",		&fullscreen,		TRUE},
-		{"frames",		&frames,		TRUE},
-		{"scale",		&scale,			TRUE},
-		{"volume",		&volume,		TRUE},
-		{"kempston_joystick",	&kempston_joystick,	TRUE},
-		{"fuller_joystick",	&fuller_joystick,	TRUE},
-		{"kempston_mouse",	&kempston_mouse,	TRUE},
-		{"zx_printer",		&zx_printer,		TRUE},
-		{NULL,			NULL,			FALSE}
-	    };
+    ConfigType	type;
+    EnumLookup	*lookup;
+} config[]=
+{
+    {"rompath",			rompath,		String,	NULL},
+    {"tapedir",			tapedir,		String,	NULL},
+    {"snapdir",			snapdir,		String,	NULL},
+    {"trace_file",		tracefile,		String,	NULL},
+    {"fullscreen",		&fullscreen,		Int,	NULL},
+    {"frames",			&frames,		Int,	NULL},
+    {"scale",			&scale,			Int,	NULL},
+    {"volume",			&volume,		Int,	NULL},
+    {"kempston_joystick",	&kempston_joystick,	Int,	NULL},
+    {"fuller_joystick",		&fuller_joystick,	Int,	NULL},
+    {"kempston_mouse",		&kempston_mouse,	Int,	NULL},
+    {"zx_printer",		&zx_printer,		Int,	NULL},
+    {"model",			&model,			Enum,	model_lookup},
+    {NULL,			NULL,			String,	NULL}
+};
 
 static struct
 {
@@ -76,6 +100,13 @@ static struct
 } iconfig[CONF_NUM_INT];
 
 static char *sconfig[CONF_NUM_STRING];
+
+static struct
+{
+    int		*ptr;
+    int		min;
+    int		max;
+} econfig[CONF_NUM_ENUM];
 
 static const struct
 {
@@ -112,6 +143,18 @@ static const struct
 static const struct
 {
     IConfigVar	var;
+    void	*ptr;
+    int		min;
+    int		max;
+} econfig_setup[] =
+{
+    {CONF_MODEL,		&model,			e48,	ePlus3},
+    {0,				NULL,			0,	0}
+};
+
+static const struct
+{
+    IConfigVar	var;
     const char	*description;
 } iconfig_description [] =
 {
@@ -138,6 +181,16 @@ static const struct
     {0,				NULL}
 };
 
+static const struct
+{
+    SConfigVar	var;
+    const char	*description;
+} econfig_description [] =
+{
+    {CONF_MODEL,		"Spectrum model"},
+    {0,				NULL}
+};
+
 
 /* ---------------------------------------- PRIVATE FUNCTIONS
 */
@@ -157,6 +210,13 @@ static void SetupLookupTables(void)
     	sconfig[sconfig_setup[f].var] = sconfig_setup[f].ptr;
     }
 
+    for(f = 0; econfig_setup[f].ptr; f++)
+    {
+    	econfig[econfig_setup[f].var].ptr = econfig_setup[f].ptr;
+    	econfig[econfig_setup[f].var].min = econfig_setup[f].min;
+    	econfig[econfig_setup[f].var].max = econfig_setup[f].max;
+    }
+
     for(f = 0; f < CONF_NUM_INT; f++)
     {
     	if (!iconfig[f].ptr)
@@ -172,7 +232,45 @@ static void SetupLookupTables(void)
 	    Exit("Error in config string setup tables\n");
 	}
     }
+
+    for(f = 0; f < CONF_NUM_ENUM; f++)
+    {
+    	if (!econfig[f].ptr)
+	{
+	    Exit("Error in config enum setup tables\n");
+	}
+    }
 }
+
+
+static int LookupEnum(const EnumLookup *lookup, const char *s, int *value)
+{
+    for(int f = 0; lookup[f].str; f++)
+    {
+    	if (strcmp(lookup[f].str, s) == 0)
+	{
+	    *value = lookup[f].value;
+	    return TRUE;
+	}
+    }
+
+    return FALSE;
+}
+
+
+static const char *ReverseEnumLookup(const EnumLookup *lookup, int value)
+{
+    for(int f = 0; lookup[f].str; f++)
+    {
+	if (lookup[f].value == value)
+	{
+	    return lookup[f].str;
+	}
+    }
+
+    return "Invalid";
+}
+
 
 static void Parse(FILE *fp)
 {
@@ -204,19 +302,42 @@ static void Parse(FILE *fp)
 		{
 		    if (strcmp(config[f].name,t1)==0)
 		    {
-			if (config[f].is_int)
+			switch(config[f].type)
 			{
-			    int *i;
+			    case Int:
+			    {
+				int *i;
 
-			    i=config[f].var;
-			    *i=atoi(t2);
-			}
-			else
-			{
-			    char *p;
+				i=config[f].var;
+				*i=atoi(t2);
 
-			    p=config[f].var;
-			    strcpy(p,t2);
+				break;
+			    }
+
+			    case String:
+			    {
+				char *p;
+
+				p=config[f].var;
+				strcpy(p,t2);
+
+				break;
+			    }
+
+			    case Enum:
+			    {
+				int *i;
+
+				i=config[f].var;
+
+				if (!LookupEnum(config[f].lookup, t2, i))
+				{
+				    fprintf(stderr, "Ignored invalid setting "
+						    "'%s' for %s\n", t2, t1);
+				}
+
+				break;
+			    }
 			}
 		    }
 		}
@@ -262,6 +383,12 @@ const char *SConfig(SConfigVar v)
 }
 
 
+int EConfig(EConfigVar v)
+{
+    return *econfig[v].ptr;
+}
+
+
 void IConfigSet(IConfigVar v, int value)
 {
     *iconfig[v].ptr = value;
@@ -272,6 +399,13 @@ void SConfigSet(SConfigVar v, const char *value)
 {
     SafeStrCopy(sconfig[v], value, MAX_PATH_BUFF);
 }
+
+
+void EConfigSet(EConfigVar v, int value)
+{
+    *econfig[v].ptr = value;
+}
+
 
 const char *IConfigDescription(IConfigVar var)
 {
@@ -286,6 +420,7 @@ const char *IConfigDescription(IConfigVar var)
     return "Unknown";
 }
 
+
 const char *SConfigDescription(SConfigVar var)
 {
     for(int f = 0; sconfig_description[f].description; f++)
@@ -299,6 +434,22 @@ const char *SConfigDescription(SConfigVar var)
     return "Unknown";
 }
 
+
+const char *EConfigDescription(EConfigVar var)
+{
+    for(int f = 0; econfig_description[f].description; f++)
+    {
+    	if (econfig_description[f].var == var)
+	{
+	    return econfig_description[f].description;
+	}
+    }
+
+    return "Unknown";
+}
+
+
+
 void ConfigSave(void)
 {
     FILE *fp;
@@ -309,17 +460,23 @@ void ConfigSave(void)
 	{
 	    fprintf(fp, "%-20s", config[f].name);
 
-	    if (config[f].is_int)
+	    if (config[f].type == Int)
 	    {
 	    	int *p = config[f].var;
 
 		fprintf(fp, "%d\n", *p);
 	    }
-	    else
+	    else if (config[f].type == String)
 	    {
 	    	char *p = config[f].var;
 
 		fprintf(fp, "%s\n", p);
+	    }
+	    else if (config[f].type == Enum)
+	    {
+	    	int *p = config[f].var;
+
+	    	fprintf(fp, "%s\n", ReverseEnumLookup(config[f].lookup, *p));
 	    }
 	}
 

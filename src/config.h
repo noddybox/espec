@@ -56,6 +56,21 @@ typedef enum
 } SConfigVar;
 
 
+/* Enum settings
+*/
+typedef enum
+{
+    CONF_MODEL,
+    CONF_NUM_ENUM
+} EConfigVar;
+
+typedef enum
+{
+    e48,
+    ePlus3
+} ModelEnum;
+
+
 /* Read config file
 */
 void		ConfigRead(void);
@@ -71,6 +86,11 @@ int		IConfig(IConfigVar v);
 const char	*SConfig(SConfigVar v);
 
 
+/* Get enum setting
+*/
+int 		EConfig(EConfigVar v);
+
+
 /* Set integer setting
 */
 void		IConfigSet(IConfigVar v, int value);
@@ -81,6 +101,11 @@ void		IConfigSet(IConfigVar v, int value);
 void		SConfigSet(SConfigVar v, const char *value);
 
 
+/* Set enum setting
+*/
+void		EConfigSet(EConfigVar v, int value);
+
+
 /* Description of integer config item
 */
 const char	*IConfigDescription(IConfigVar var);
@@ -89,6 +114,11 @@ const char	*IConfigDescription(IConfigVar var);
 /* Description of string config item
 */
 const char	*SConfigDescription(SConfigVar var);
+
+
+/* Description of enum config item
+*/
+const char	*EConfigDescription(EConfigVar var);
 
 
 /* Save config

@@ -276,41 +276,6 @@ static struct
     Sint8		last_level;
 } sound;
 
-/* ---------------------------------------- DEBUG FUNCTIONS
-*/
-#if 0
-static const char *FlagString(Z80Byte flag)
-{
-    static char s[]="76543210";
-    static char c[]="SZ5H3PNC";
-    int f;
-
-    for(f=0;f<8;f++)
-        if (flag&(1<<(7-f)))
-            s[f]=c[f];
-        else
-            s[f]='-';
-
-    return s;
-}
-
-
-static void DumpZ80(Z80 *z80)
-{
-    Z80State s;
-
-    Z80GetState(z80,&s);
-
-    printf("---------------------------------\n");
-    printf("PC=%4.4x  A=%2.2x     F=%s\n",s.PC,s.AF>>8,FlagString(s.AF&0xff));
-    printf("BC=%4.4x  DE=%4.4x  HL=%4.4x\n",s.BC,s.DE,s.HL);
-    printf("IX=%4.4x  IY=%4.4x  SP=%4.4x\n",s.IX,s.IY,s.SP);
-    printf("I=%2.2x     IM=%2.2x    R=%2.2x\n",s.I,s.IM,s.R);
-    printf("IFF1=%2.2x  IFF2=%2.2x\n",s.IFF1,s.IFF2);
-    printf("%s\n",Z80Disassemble(z80,&s.PC));
-}
-#endif
-
 
 /* ---------------------------------------- PRIVATE FUNCTIONS
 */
